@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart2, Plus } from "lucide-react";
+import { BarChart2, Plus, History } from "lucide-react";
 
 import { getSession } from "@/modules/auth";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,13 @@ export async function Sidebar() {
           >
             Analysis
           </Button>
+        </Link>
+        <Link
+          href="/dashboard/history"
+          className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+        >
+          <History className="h-4 w-4" />
+          History
         </Link>
       </nav>
 
