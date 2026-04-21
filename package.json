@@ -47,6 +47,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.15",
     "jsdom": "^28.1.0",
+    "supabase": "^2.93.0",
     "typescript": "^5",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^4.1.4"
