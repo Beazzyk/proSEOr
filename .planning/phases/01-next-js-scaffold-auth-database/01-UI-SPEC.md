@@ -1,10 +1,12 @@
 ---
 phase: 1
 slug: next-js-scaffold-auth-database
-status: draft
+status: approved
+reviewed_at: 2026-04-21
 shadcn_initialized: false
 preset: none
 created: 2026-04-21
+revised: 2026-04-21
 ---
 
 # Phase 1 — UI Design Contract
@@ -74,19 +76,21 @@ Exceptions:
 
 ## Typography
 
+Exactly 2 weights are declared for this phase. Weight 500 and 700 are not used.
+
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
 | Body | 14px | 400 (regular) | 1.5 |
-| Label | 14px | 500 (medium) | 1.4 |
+| Label | 14px | 600 (semibold) | 1.4 |
 | Heading | 20px | 600 (semibold) | 1.2 |
-| Display | 28px | 700 (bold) | 1.15 |
+| Display | 28px | 600 (semibold) | 1.15 |
 
 **Font family:** `Inter`, system-ui fallback stack.
 
 Usage mapping:
-- Display (28px / 700): Auth page product name "ProSEOr" and page headline only
+- Display (28px / 600): Auth page product name "ProSEOr" and page headline only
 - Heading (20px / 600): Auth form card title ("Sign in to your account", "Create your account"), sidebar section labels
-- Label (14px / 500): Form field labels, nav item text, button text
+- Label (14px / 600): Form field labels, nav item text, button text
 - Body (14px / 400): Form helper text, error messages, footer links
 
 ---
@@ -103,7 +107,7 @@ shadcn zinc base color generates these semantic tokens — use CSS variables thr
 | Destructive | `--destructive` | #ef4444 (red-500) | Inline form error text, error icon, error border |
 | Muted | `--muted-foreground` | #71717a (zinc-500) | Helper text, placeholder text, secondary links |
 
-**Accent reserved for:** Primary CTA buttons ("Sign in", "Create account", "New Analysis") — nothing else.
+**Accent reserved for:** Primary CTA buttons ("Sign in to ProSEOr", "Create account", "New Analysis") — nothing else.
 
 **Dark mode:** shadcn generates dark mode tokens automatically. Phase 1 does not implement a theme toggle; dark mode respects `prefers-color-scheme` via the `class` strategy set in `tailwind.config`. Dark mode implementation is deferred to Phase 4.
 
@@ -123,6 +127,7 @@ Install these via `npx shadcn@latest add <component>` — no third-party registr
 | `separator` | Sidebar | Between nav sections |
 | `toast` / `sonner` | Auth error feedback | Use `sonner` (shadcn default as of 2024) for non-blocking notifications |
 | `avatar` | Sidebar user section | Shows user email initial |
+| `tooltip` | Sidebar logout button | Required in Phase 1 — not deferred. Wraps the LogOut icon button. |
 
 All from shadcn official registry. No third-party registries.
 
@@ -139,11 +144,11 @@ All from shadcn official registry. No third-party registries.
 2. Card with:
    - CardHeader: Heading "Sign in to your account" (Heading size / 600)
    - CardContent: Form — Email field, Password field (vertical stack, 16px gap)
-   - CardFooter: Primary CTA button "Sign in" (full width), then below it: "Don't have an account? Sign up" link (Body / muted-foreground, centered)
+   - CardFooter: Primary CTA button "Sign in to ProSEOr" (full width), then below it: "Don't have an account? Sign up" link (Body / muted-foreground, centered)
 
 **Interaction states:**
 - Email and Password inputs: default → focus (ring, `--ring` token) → error (red border, inline error message below field)
-- "Sign in" button: default → loading (spinner icon replaces text, button disabled) → success (redirect fires immediately)
+- "Sign in to ProSEOr" button: default → loading (spinner icon replaces text, button disabled) → success (redirect fires immediately)
 - Loading state: Replace button label with `<Loader2 className="animate-spin" />` from lucide-react + visually hidden text "Signing in..."
 - Error state: Inline validation below each field via shadcn Form `<FormMessage>`. No toast for field errors. Toast (sonner) only for network/server errors ("Something went wrong. Please try again.")
 
@@ -193,7 +198,7 @@ Phase 4 delivers the full UI. Phase 1 delivers only the shell so the route exist
 
 **Phase 1 skeleton content:**
 - Page heading: "Analyze a Page" — Heading size / 600
-- Single centered Input (max-width 480px) with placeholder "https://example.com" + a Button "Analyze" (default variant, `Search` lucide icon + label) — non-functional in Phase 1, renders only
+- Single centered Input (max-width 480px) with placeholder "https://example.com" + a Button "Analyze Page" (default variant, `Search` lucide icon + label) — non-functional in Phase 1, renders only
 - Below: Body text (muted-foreground) "Paste any public URL to get your SEO score and AI recommendations."
 
 This skeleton confirms routing works and the shell layout renders. Phase 4 replaces it entirely.
@@ -204,10 +209,10 @@ This skeleton confirms routing works and the shell layout renders. Phase 4 repla
 
 | Element | Copy |
 |---------|------|
-| Primary CTA — login | "Sign in" |
+| Primary CTA — login | "Sign in to ProSEOr" |
 | Primary CTA — signup | "Create account" |
 | Primary CTA — sidebar | "New Analysis" |
-| Primary CTA — analysis skeleton | "Analyze" |
+| Primary CTA — analysis skeleton | "Analyze Page" |
 | Login page link to signup | "Don't have an account? Sign up" |
 | Signup page link to login | "Already have an account? Sign in" |
 | Email field label | "Email" |
@@ -276,7 +281,10 @@ Authenticated user hits `/login` or `/signup`:
 - Error messages are associated with their inputs via `aria-describedby` — shadcn `<FormMessage>` handles this
 - Loading button state sets `aria-busy="true"` and `disabled` attribute
 - Sidebar "New Analysis" button has visible text — no icon-only pattern
-- Logout icon button has `aria-label="Sign out"` and tooltip on hover (shadcn `Tooltip` component, Phase 4 can add; Phase 1 must have aria-label at minimum)
+- Logout icon button contract (explicit, required in Phase 1):
+  - `aria-label="Sign out"` on the `<Button>` element — mandatory, not deferred
+  - Wrapped in shadcn `<Tooltip>` with `<TooltipContent>Sign out</TooltipContent>` — visible on hover and focus
+  - Tooltip triggers on both `:hover` and `:focus-visible` so keyboard users see it
 - Color contrast: zinc-900 on zinc-50 background — WCAG AA compliant (ratio > 4.5:1)
 - Focus ring: shadcn default `--ring` token (zinc-950 light / zinc-300 dark) — 2px outline, 2px offset
 - Minimum touch target: 44px height on all interactive elements
@@ -287,7 +295,7 @@ Authenticated user hits `/login` or `/signup`:
 
 | Registry | Blocks Used | Safety Gate |
 |----------|-------------|-------------|
-| shadcn official | button, input, label, form, card, separator, sonner, avatar | not required — official registry |
+| shadcn official | button, input, label, form, card, separator, sonner, avatar, tooltip | not required — official registry |
 
 No third-party registries declared for Phase 1.
 
@@ -296,11 +304,12 @@ No third-party registries declared for Phase 1.
 ## Implementation Notes for Executor
 
 1. Run `npx shadcn@latest init` as the first step. Choose: Default style, Zinc base color, CSS variables yes.
-2. Install components: `npx shadcn@latest add button input label form card separator sonner avatar`
+2. Install components: `npx shadcn@latest add button input label form card separator sonner avatar tooltip`
 3. Auth pages use the `(auth)` route group — no sidebar layout. Dashboard pages use the `(dashboard)` route group — sidebar layout.
 4. Sidebar is a Server Component wrapper (reads session) containing a Client Component for interactive logout button.
 5. sonner `<Toaster />` mounts once in root `layout.tsx`.
 6. Inter font: `import { Inter } from 'next/font/google'` in root layout, applied via `className` on `<body>`.
+7. Logout button: `<TooltipProvider><Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" aria-label="Sign out">...</Button></TooltipTrigger><TooltipContent>Sign out</TooltipContent></Tooltip></TooltipProvider>` — use exactly this pattern.
 
 ---
 
