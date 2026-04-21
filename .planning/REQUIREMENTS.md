@@ -105,12 +105,39 @@
 
 ## Traceability
 
-_Populated by roadmap creation._
+_Populated by roadmap creation — 2026-04-21._
 
-| Requirement | Phase |
-|------------|-------|
-| AUTH-01–04 | — |
-| ANALYSIS-01–08 | — |
-| AI-01–06 | — |
-| DASH-01–07 | — |
-| BILLING-01–07 | — |
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| AUTH-01 | Phase 1: Next.js Scaffold, Auth & Database | Pending |
+| AUTH-02 | Phase 1: Next.js Scaffold, Auth & Database | Pending |
+| AUTH-03 | Phase 1: Next.js Scaffold, Auth & Database | Pending |
+| AUTH-04 | Phase 1: Next.js Scaffold, Auth & Database | Pending |
+| ANALYSIS-01 | Phase 2: Scraper, Analyzer & Sanitization Pipeline | Pending |
+| ANALYSIS-02 | Phase 2: Scraper, Analyzer & Sanitization Pipeline | Pending |
+| ANALYSIS-03 | Phase 2: Scraper, Analyzer & Sanitization Pipeline | Pending |
+| ANALYSIS-04 | Phase 2: Scraper, Analyzer & Sanitization Pipeline | Pending |
+| ANALYSIS-05 | Phase 2: Scraper, Analyzer & Sanitization Pipeline | Pending |
+| ANALYSIS-06 | Phase 2: Scraper, Analyzer & Sanitization Pipeline | Pending |
+| ANALYSIS-07 | Phase 2: Scraper, Analyzer & Sanitization Pipeline | Pending |
+| ANALYSIS-08 | Phase 2: Scraper, Analyzer & Sanitization Pipeline | Pending |
+| AI-01 | Phase 3: AI Engine & Analysis Orchestrator | Pending |
+| AI-02 | Phase 3: AI Engine & Analysis Orchestrator | Pending |
+| AI-03 | Phase 3: AI Engine & Analysis Orchestrator | Pending |
+| AI-04 | Phase 3: AI Engine & Analysis Orchestrator | Pending |
+| AI-05 | Phase 3: AI Engine & Analysis Orchestrator | Pending |
+| AI-06 | Phase 3: AI Engine & Analysis Orchestrator | Pending |
+| DASH-01 | Phase 4: User Dashboard & Results UI | Pending |
+| DASH-02 | Phase 4: User Dashboard & Results UI | Pending |
+| DASH-03 | Phase 4: User Dashboard & Results UI | Pending |
+| DASH-04 | Phase 4: User Dashboard & Results UI | Pending |
+| DASH-05 | Phase 4: User Dashboard & Results UI | Pending |
+| DASH-06 | Phase 4: User Dashboard & Results UI | Pending |
+| DASH-07 | Phase 4: User Dashboard & Results UI | Pending |
+| BILLING-01 | Phase 5: Billing, Subscriptions & Usage Enforcement | Pending |
+| BILLING-02 | Phase 5: Billing, Subscriptions & Usage Enforcement | Pending |
+| BILLING-03 | Phase 5: Billing, Subscriptions & Usage Enforcement | Pending |
+| BILLING-04 | Phase 5: Billing, Subscriptions & Usage Enforcement | Pending |
+| BILLING-05 | Phase 5: Billing, Subscriptions & Usage Enforcement | Pending |
+| BILLING-06 | Phase 5: Billing, Subscriptions & Usage Enforcement | Pending |
+| BILLING-07 | Phase 5: Billing, Subscriptions & Usage Enforcement | Pending |
