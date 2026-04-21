@@ -9,7 +9,7 @@
 
 ## Phases
 
-- [ ] **Phase 1: Next.js Scaffold, Auth & Database** — Project skeleton, Supabase auth, DB schema, RLS, and protected routing
+- [x] **Phase 1: Next.js Scaffold, Auth & Database** — Project skeleton, Supabase auth, DB schema, RLS, and protected routing (completed 2026-04-21)
 - [ ] **Phase 2: Scraper, Analyzer & Sanitization Pipeline** — URL fetching, HTML parsing, SEO issue detection, scoring, and two-layer sanitization
 - [ ] **Phase 3: AI Engine & Analysis Orchestrator** — Claude integration, prompt injection hardening, Zod validation, and the end-to-end `/api/analyze` pipeline
 - [ ] **Phase 4: User Dashboard & Results UI** — URL input form, progress indicator, results view, side-by-side comparison, copy-to-clipboard, and analysis history
@@ -30,7 +30,7 @@
   3. A logged-in user can log out from any page and be redirected to login
   4. Navigating to any protected route while unauthenticated redirects to the login page without exposing content
   5. The app deploys to Vercel with no build errors; Supabase DB schema and RLS policies are applied
-**Plans:** TBD
+**Plans:** 7/7 plans complete
 **UI hint:** yes
 
 ### Phase 2: Scraper, Analyzer & Sanitization Pipeline
@@ -100,7 +100,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Next.js Scaffold, Auth & Database | 0/? | Not started | - |
+| 1. Next.js Scaffold, Auth & Database | 7/7 | Complete    | 2026-04-21 |
 | 2. Scraper, Analyzer & Sanitization Pipeline | 0/? | Not started | - |
 | 3. AI Engine & Analysis Orchestrator | 0/? | Not started | - |
 | 4. User Dashboard & Results UI | 0/? | Not started | - |
