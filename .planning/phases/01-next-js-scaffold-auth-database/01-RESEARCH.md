@@ -962,17 +962,15 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **shadcn `default` style availability**
+1. **shadcn `default` style availability** — RESOLVED
    - What we know: shadcn CLI deprecated `default` style in favor of `new-york` in recent versions; UI-SPEC specifies "Default style"
-   - What's unclear: Whether running `npx shadcn@latest init` still offers "Default" as a selectable option
-   - Recommendation: Run `npx shadcn@latest init` and check. If "Default" is not available, use "new-york" (it is functionally equivalent for Phase 1's use case) and update UI-SPEC note.
+   - Resolution: Plan 01-01a task 01-01a-02 handles this with a fallback: "If Default is unavailable, select `new-york`". Both styles are functionally equivalent for Phase 1.
 
-2. **`getClaims()` vs `getUser()` in middleware for this stack**
-   - What we know: Supabase docs recommend `getClaims()` for performance in middleware, `getUser()` for security-critical route handlers. A 2025 GitHub issue notes `getClaims()` only validates JWT locally (no network round-trip).
-   - What's unclear: Whether a JWT that has been revoked server-side (e.g., user deleted) would pass `getClaims()` validation
-   - Recommendation: Use `getClaims()` in middleware (acceptable risk for the use case — Supabase revocation is session-based), `getUser()` in the dashboard layout and all Route Handlers.
+2. **`getClaims()` vs `getUser()` in middleware for this stack** — RESOLVED
+   - What we know: Supabase docs recommend `getClaims()` for performance in middleware, `getUser()` for security-critical route handlers.
+   - Resolution: Use `getClaims()` in `src/lib/supabase/middleware.ts` for route-gating (local JWT, no network call — acceptable risk since Supabase revocation is session-based). Use `getUser()` in the auth module's `getSession()`/`requireAuth()` and all Route Handlers (server-validated, authoritative).
 
 ---
 

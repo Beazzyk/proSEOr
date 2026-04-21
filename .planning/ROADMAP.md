@@ -13,8 +13,8 @@
 - [ ] **Phase 2: Scraper, Analyzer & Sanitization Pipeline** — URL fetching, HTML parsing, SEO issue detection, scoring, and two-layer sanitization
 - [ ] **Phase 3: AI Engine & Analysis Orchestrator** — Claude integration, prompt injection hardening, Zod validation, and the end-to-end `/api/analyze` pipeline
 - [ ] **Phase 4: User Dashboard & Results UI** — URL input form, progress indicator, results view, side-by-side comparison, copy-to-clipboard, and analysis history
-- [ ] **Phase 5: Billing, Subscriptions & Usage Enforcement** — Stripe Checkout, Customer Portal, webhooks, tier enforcement, atomic usage counting, and monthly reset
-- [ ] **Phase 6: Rate Limiting, Error Handling & Production Hardening** — Upstash rate limiting, Sentry integration, timeout configuration, all error paths covered
+- [ ] ~~**Phase 5: Rate Limiting, Error Handling & Production Hardening**~~ — Deferred to v2 (Upstash, Sentry, error boundaries)
+- [ ] ~~**Phase 6: Billing, Subscriptions & Usage Enforcement**~~ — Deferred to v2 (Stripe Checkout, Customer Portal, webhooks, usage enforcement)
 
 ---
 
@@ -70,29 +70,11 @@
 **Plans:** TBD
 **UI hint:** yes
 
-### Phase 5: Billing, Subscriptions & Usage Enforcement
-**Goal:** The free tier enforces a hard 10-analysis-per-month limit with AI rewrites paywalled; users can upgrade via Stripe Checkout, manage their subscription, and the system handles all subscription lifecycle events correctly.
-**Depends on:** Phase 4
-**Requirements:** BILLING-01, BILLING-02, BILLING-03, BILLING-04, BILLING-05, BILLING-06, BILLING-07
-**Success Criteria** (what must be TRUE):
-  1. A free-tier user who has consumed 10 analyses in the current calendar month is blocked from running additional analyses; the UI shows a clear upgrade prompt
-  2. A free-tier user's results page shows the SEO score and issue list but AI-generated rewrites are hidden behind a paywall CTA
-  3. A free-tier user can click Upgrade, complete Stripe Checkout, and immediately gain access to AI rewrites without re-logging in
-  4. A paid user can open the Stripe Customer Portal to cancel or update their subscription; cancellation correctly downgrades their access at the end of the billing period
-  5. Concurrent analysis requests from the same user cannot both pass the usage limit check — the increment is atomic; usage counters reset at the start of each calendar month
-**Plans:** TBD
-**UI hint:** yes
+### ~~Phase 5: Billing, Subscriptions & Usage Enforcement~~ — DEFERRED to v2
+Stripe Checkout, Customer Portal, webhooks, usage limits, paywall. Not in v1 scope.
 
-### Phase 6: Rate Limiting, Error Handling & Production Hardening
-**Goal:** The application is production-ready: all API routes are rate-limited via Upstash Redis, runtime errors are captured in Sentry, all user-facing error states have clear messaging, and Vercel timeout configuration prevents silent 504s.
-**Depends on:** Phase 5
-**Requirements:** (cross-cutting — no dedicated v1 requirement IDs; enforces reliability contracts for all prior phases)
-**Success Criteria** (what must be TRUE):
-  1. Repeated rapid requests to `/api/analyze` from the same IP are throttled by Upstash rate limiting and return a 429 with a human-readable message before the analysis runs
-  2. The analyze route has `maxDuration = 60` set; scraper fetch uses `AbortSignal.timeout(15_000)`; a page that times out returns a structured error, not a 504 blank response
-  3. Runtime exceptions in all API routes are captured in Sentry with full context; no unhandled promise rejections reach the user as blank screens
-  4. Every user-facing error state (network failure, invalid URL, scrape timeout, AI failure, usage limit) renders a clear, actionable message in the UI
-**Plans:** TBD
+### ~~Phase 5: Rate Limiting, Error Handling & Production Hardening~~ — DEFERRED to v2
+Upstash Redis rate limiting, Sentry, error boundaries. Not in v1 scope.
 
 ---
 
@@ -101,8 +83,8 @@
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Next.js Scaffold, Auth & Database | 7/7 | Complete    | 2026-04-21 |
-| 2. Scraper, Analyzer & Sanitization Pipeline | 0/? | Not started | - |
-| 3. AI Engine & Analysis Orchestrator | 0/? | Not started | - |
-| 4. User Dashboard & Results UI | 0/? | Not started | - |
-| 5. Billing, Subscriptions & Usage Enforcement | 0/? | Not started | - |
-| 6. Rate Limiting, Error Handling & Production Hardening | 0/? | Not started | - |
+| 2. Scraper, Analyzer & Sanitization Pipeline | 0/5 | Not started | - |
+| 3. AI Engine & Analysis Orchestrator | 0/4 | Not started | - |
+| 4. User Dashboard & Results UI | 0/3 | Not started | - |
+| ~~5. Rate Limiting & Hardening~~ | — | Deferred to v2 | - |
+| ~~6. Billing~~ | — | Deferred to v2 | - |
