@@ -3,7 +3,7 @@ import { sanitizePage } from './sanitize';
 import type { ScrapeResult, SanitizedPage, ScraperError } from './types';
 
 export { isScraperError } from './types';
-export type { ScrapeResult, SanitizedPage, ScraperError, ScraperErrorCode } from './types';
+export type { ScrapeResult, SanitizedPage, ScraperErrorCode } from './types';
 
 const USER_AGENT = 'ProSEOr/1.0 (+https://proseor.com/bot)';
 const FETCH_TIMEOUT_MS = 15_000;
