@@ -323,6 +323,7 @@ function parseHtml(html: string, url: string, statusCode: number): SanitizedPage
   const ogDescription = $('meta[property="og:description"]').attr('content')?.trim() ?? '';
   const ogImage = $('meta[property="og:image"]').attr('content')?.trim() ?? '';
   const ogUrl = $('meta[property="og:url"]').attr('content')?.trim() ?? '';
+  const ogType = $('meta[property="og:type"]').attr('content')?.trim() ?? '';
 
   const structuredDataTypes = extractStructuredDataTypes($);
   const { publishedTime, authorName } = extractEeaT($);
@@ -425,6 +426,7 @@ function parseHtml(html: string, url: string, statusCode: number): SanitizedPage
     ogDescription,
     ogImage,
     ogUrl,
+    ogType,
     structuredDataTypes,
     publishedTime,
     authorName,

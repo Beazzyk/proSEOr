@@ -34,6 +34,7 @@ export interface SanitizedPage {
   ogDescription: string;
   ogImage: string;
   ogUrl: string;
+  ogType: string;
 
   // Structured data — list of @type values found in JSON-LD
   structuredDataTypes: string[];
