@@ -106,8 +106,15 @@ Stripe Checkout, Customer Portal, webhooks, usage limits, paywall. Not in v1 sco
 - Location/district signals extracted and surfaced in recommendations (e.g., "Add Mokotów to H1")
 
 ### Phase 7: Competitor Context
-**Goal:** For any analyzed URL, pull top 3–5 ranking competitors (from GSC striking-distance queries or SERP API) and surface content gaps — what competitors have in their title/H1/content that this page is missing.
-**Key outputs:** competitor snapshot, title/H1 gap analysis, missing content sections, backlink signal summary
+**Goal:** For any analyzed URL, pull top 3 ranking competitors (from GSC striking-distance queries via DataForSEO SERP API) and surface content gaps — what competitors have in their title/H1/H2s that the analyzed page is missing. Optional enrichment: if no DataForSEO key configured, pipeline runs unchanged and shows a setup CTA in results.
+**Depends on:** Phase 6
+**Requirements:** SERP-01, SERP-02, SERP-03
+**Plans:** 4 plans
+Plans:
+- [ ] 07-01-PLAN.md — DB migration (user_serp_settings), settings API route, settings UI panel
+- [ ] 07-02-PLAN.md — competitor module (DataForSEO client, fetchCompetitorData, sanitized scraping)
+- [ ] 07-03-PLAN.md — pipeline + AI integration (extend runAnalysis, buildCompetitorSection, callClaude)
+- [ ] 07-04-PLAN.md — UI (CompetitorPanel component, wire into analysis results page)
 
 ### Phase 8: AI Content Generator
 **Goal:** Users can generate production-ready content directly from the analysis results — optimized title, meta description, FAQ section (5–10 Q&As), and content section scaffolding — all industry-aware and pre-filled with the detected vertical's signals.
