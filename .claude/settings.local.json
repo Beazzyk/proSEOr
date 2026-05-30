@@ -6,7 +6,26 @@
       "Bash(npm run *)",
       "Bash(npx vitest *)",
       "Bash(node ~/.claude/get-shit-done/bin/gsd-tools.cjs phase complete 1)",
-      "Skill(gsd-plan-phase)"
+      "Skill(gsd-plan-phase)",
+      "Bash(grep *)",
+      "Bash(cd /tmp)",
+      "Bash(mkdir -p design_extract)",
+      "Bash(tar -xf /c/Users/domin/AppData/Local/Temp/design.tar -C /tmp/design_extract)",
+      "Read(//tmp/**)",
+      "WebFetch(domain:api.anthropic.com)",
+      "Bash(mkdir -p /tmp/design2_extract)",
+      "Bash(tar -xf \"C:/Users/domin/AppData/Local/Temp/design2.tar\" -C /tmp/design2_extract)",
+      "Bash(npx tsc *)",
+      "Bash(npx jest *)",
+      "WebFetch(domain:web.dev)",
+      "WebFetch(domain:developers.google.com)",
+      "WebFetch(domain:ogp.me)",
+      "Bash(npx next *)",
+      "Bash(node -e ' *)",
+      "Bash(Remove-Item -Recurse -Force .next -ErrorAction SilentlyContinue)",
+      "Bash(Write-Host \"Cache cleared\")",
+      "Skill(gsd-progress)",
+      "Bash(git add *)"
     ]
   }
 }

@@ -25,24 +25,18 @@ describe('AiRecommendationsSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('rejects title longer than 60 chars', () => {
+  it('rejects title longer than 120 chars', () => {
     const result = AiRecommendationsSchema.safeParse({
       ...VALID_AI_OUTPUT,
-      titleRewrite: {
-        text: 'A'.repeat(61),
-        reasoning: 'test',
-      },
+      titleRewrite: { text: 'A'.repeat(121), reasoning: 'test' },
     });
     expect(result.success).toBe(false);
   });
 
-  it('rejects meta description longer than 160 chars', () => {
+  it('rejects meta description longer than 320 chars', () => {
     const result = AiRecommendationsSchema.safeParse({
       ...VALID_AI_OUTPUT,
-      metaDescriptionRewrite: {
-        text: 'A'.repeat(161),
-        reasoning: 'test',
-      },
+      metaDescriptionRewrite: { text: 'A'.repeat(321), reasoning: 'test' },
     });
     expect(result.success).toBe(false);
   });
@@ -55,12 +49,25 @@ describe('AiRecommendationsSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('rejects empty reasoning string', () => {
+  it('allows empty reasoning string (coercion fallback path)', () => {
+    // When Claude returns a plain string, preprocess sets reasoning: '' — must pass validation
     const result = AiRecommendationsSchema.safeParse({
       ...VALID_AI_OUTPUT,
       titleRewrite: { text: 'Short title', reasoning: '' },
     });
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
+  });
+
+  it('coerces plain string to {text, reasoning} object', () => {
+    const result = AiRecommendationsSchema.safeParse({
+      ...VALID_AI_OUTPUT,
+      titleRewrite: 'A plain string rewrite',
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.titleRewrite.text).toBe('A plain string rewrite');
+      expect(result.data.titleRewrite.reasoning).toBe('');
+    }
   });
 });
 

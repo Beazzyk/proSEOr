@@ -1,3 +1,5 @@
+import type { WordPressSeoPlugin } from '../scraper/types';
+
 export type IssueSeverity = 'Critical' | 'Warning' | 'Info';
 
 export interface Issue {
@@ -5,15 +7,57 @@ export interface Issue {
   severity: IssueSeverity;
   field: string;
   message: string;
+  suggestion?: string;
 }
 
 export interface ExtractedElements {
   title: string;
   metaDescription: string;
   h1: string;
+  h1Count: number;
   h2s: string[];
   h3s: string[];
   wordCount: number;
+  images: {
+    total: number;
+    missingAlt: number;
+    emptyAlt: number;
+    withoutDimensions: number;
+    withGenericFilenames: number;
+  };
+
+  // Technical
+  canonical: string;
+  hasViewport: boolean;
+  langAttr: string;
+  robotsNoindex: boolean;
+
+  // Open Graph
+  ogTitle: string;
+  ogDescription: string;
+  ogImage: string;
+  ogUrl: string;
+
+  // Structured data
+  structuredDataTypes: string[];
+
+  // E-E-A-T
+  publishedTime: string;
+  authorName: string;
+
+  // LCP
+  lcpImageHasLazy: boolean;
+  lcpImageHasFetchPriority: boolean;
+  hasPreloadImage: boolean;
+
+  // Links
+  internalLinks: number;
+  externalLinks: number;
+  linksWithoutAnchorText: number;
+
+  // Platform
+  isWordPress: boolean;
+  wordPressSeoPlugin: WordPressSeoPlugin;
 }
 
 export interface CategoryScores {
@@ -22,6 +66,7 @@ export interface CategoryScores {
   headings: number;
   content: number;
   technical: number;
+  images: number;
 }
 
 export interface AnalysisResult {
@@ -30,6 +75,7 @@ export interface AnalysisResult {
   categoryScores: CategoryScores;
   issues: Issue[];
   inferredKeyword: string;
+  relatedKeywords: string[];
   extractedElements: ExtractedElements;
   analyzedAt: Date;
 }

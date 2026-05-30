@@ -14,6 +14,28 @@ function makePage(overrides: Partial<SanitizedPage> = {}): SanitizedPage {
     h3s: [],
     bodyText: 'seo '.repeat(80) + 'tools '.repeat(80) + 'marketing '.repeat(80) + 'content '.repeat(80),
     wordCount: 320,
+    isLikelyJsRendered: false,
+    h1Count: 1,
+    images: { total: 0, missingAlt: 0, emptyAlt: 0, withoutDimensions: 0, withGenericFilenames: 0 },
+    canonical: 'https://example.com',
+    hasViewport: true,
+    langAttr: 'en',
+    robotsNoindex: false,
+    ogTitle: 'Best SEO Tools for Marketers',
+    ogDescription: 'Discover the best SEO tools.',
+    ogImage: 'https://example.com/og.jpg',
+    ogUrl: 'https://example.com',
+    structuredDataTypes: ['Article'],
+    publishedTime: '2024-01-15T08:00:00Z',
+    authorName: 'Test Author',
+    lcpImageHasLazy: false,
+    lcpImageHasFetchPriority: false,
+    hasPreloadImage: false,
+    internalLinks: 5,
+    externalLinks: 2,
+    linksWithoutAnchorText: 0,
+    isWordPress: false,
+    wordPressSeoPlugin: 'none' as const,
     ...overrides,
   };
 }
@@ -80,9 +102,9 @@ describe('analyzePage', () => {
     expect(result.inferredKeyword.length).toBeGreaterThan(0);
   });
 
-  it('returns empty inferredKeyword when all heading text is stopwords', () => {
+  it('returns empty inferredKeyword when all text is stopwords', () => {
     const result = analyzePage(
-      makePage({ title: 'the and or but', h1: 'a an the', h2s: ['in on at'] }),
+      makePage({ title: 'the and or but', h1: 'a an the', h2s: ['in on at'], bodyText: '' }),
     );
     expect(result.inferredKeyword).toBe('');
   });

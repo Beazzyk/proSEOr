@@ -1,5 +1,6 @@
 import type { AnalysisResult } from '../analyzer/types';
 import type { AiRecommendations } from '../ai/types';
+import type { GoogleAnalyticsData } from '../google/types';
 
 export type { AnalysisResult } from '../analyzer/types';
 export type { AiRecommendations } from '../ai/types';
@@ -11,8 +12,12 @@ export interface FullAnalysisResult {
   categoryScores: AnalysisResult['categoryScores'];
   issues: AnalysisResult['issues'];
   inferredKeyword: string;
+  relatedKeywords: string[];
   extractedElements: AnalysisResult['extractedElements'];
   recommendations: AiRecommendations;
   aiStatus: 'success' | 'failed';
+  aiError?: string;
+  googleData?: GoogleAnalyticsData;
+  isJsRendered?: boolean;
   createdAt: string;
 }

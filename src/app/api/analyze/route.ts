@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { requireAuth } from '@/modules/auth/index';
+import { getSession } from '@/modules/auth/index';
 import { runAnalysis, ScraperError } from '@/modules/analysis/index';
 import { AiOutputError } from '@/modules/ai/types';
 
@@ -14,6 +14,7 @@ const PRIVATE_IP_RE =
 
 const RequestSchema = z.object({
   url: z.string().url('Please provide a valid URL.'),
+  targetKeyword: z.string().max(100).optional(),
 });
 
 function isSsrfTarget(url: string): boolean {
@@ -31,7 +32,13 @@ function isSsrfTarget(url: string): boolean {
 
 export async function POST(request: Request): Promise<NextResponse> {
   try {
-    const user = await requireAuth();
+    const user = await getSession();
+    if (!user) {
+      return NextResponse.json(
+        { error: 'You must be logged in.', code: 'UNAUTHORIZED' },
+        { status: 401 },
+      );
+    }
 
     let body: unknown;
     try {
@@ -51,7 +58,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
 
-    const { url } = parsed.data;
+    const { url, targetKeyword } = parsed.data;
 
     if (isSsrfTarget(url)) {
       return NextResponse.json(
@@ -60,7 +67,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
 
-    const result = await runAnalysis(url, user.id);
+    const result = await runAnalysis(url, user.id, targetKeyword);
 
     return NextResponse.json(result, { status: 200 });
   } catch (err) {

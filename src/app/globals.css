@@ -5,6 +5,20 @@
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Brand = emerald */
+  --color-brand-50:  #ecfdf5;
+  --color-brand-100: #d1fae5;
+  --color-brand-200: #a7f3d0;
+  --color-brand-300: #6ee7b7;
+  --color-brand-400: #34d399;
+  --color-brand-500: #10b981;
+  --color-brand-600: #059669;
+  --color-brand-700: #047857;
+  --color-brand-800: #065f46;
+  --color-brand-900: #064e3b;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -27,58 +41,357 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  /* Custom animations */
+  --animate-fade-in: fadeIn .5s ease-out forwards;
+  --animate-slide-up: slideUp .5s cubic-bezier(.22,.8,.36,1) forwards;
+  --animate-pulse-soft: pulseSoft 2s ease-in-out infinite;
+  --animate-fill-bar: fillBar 1.2s cubic-bezier(.22,.8,.36,1) forwards;
 }
 
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: .6; }
+  50%       { opacity: 1; }
+}
+
+@keyframes fillBar {
+  from { width: 0%; }
+  to   { width: var(--fill, 50%); }
+}
+
+/* ── Dark-first defaults ── */
 :root {
-  --background: 0 0% 100%;
-  --foreground: 240 10% 3.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 3.9%;
-  --primary: 240 5.9% 10%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 240 4.8% 95.9%;
-  --secondary-foreground: 240 5.9% 10%;
-  --muted: 240 4.8% 95.9%;
-  --muted-foreground: 240 3.8% 46.1%;
-  --accent: 240 4.8% 95.9%;
-  --accent-foreground: 240 5.9% 10%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 240 5.9% 90%;
-  --input: 240 5.9% 90%;
-  --ring: 240 5.9% 10%;
-  --radius: 0.5rem;
-}
-
-.dark {
   --background: 240 10% 3.9%;
   --foreground: 0 0% 98%;
-  --card: 240 10% 3.9%;
+  --card: 240 10% 5.5%;
   --card-foreground: 0 0% 98%;
-  --popover: 240 10% 3.9%;
+  --popover: 240 10% 5.5%;
   --popover-foreground: 0 0% 98%;
-  --primary: 0 0% 98%;
-  --primary-foreground: 240 5.9% 10%;
+  --primary: 158 64% 52%;
+  --primary-foreground: 158 64% 8%;
   --secondary: 240 3.7% 15.9%;
   --secondary-foreground: 0 0% 98%;
   --muted: 240 3.7% 15.9%;
   --muted-foreground: 240 5% 64.9%;
   --accent: 240 3.7% 15.9%;
   --accent-foreground: 0 0% 98%;
-  --destructive: 0 62.8% 30.6%;
+  --destructive: 0 62.8% 60%;
   --destructive-foreground: 0 0% 98%;
   --border: 240 3.7% 15.9%;
   --input: 240 3.7% 15.9%;
-  --ring: 240 4.9% 83.9%;
+  --ring: 158 64% 52%;
+  --radius: 0.625rem;
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
+  * { @apply border-border; -webkit-font-smoothing: antialiased; }
+  html, body { background: #09090b; color: #fafafa; }
+  html.light, html.light body { background: #ffffff; color: #0a0a0a; }
+  body { @apply bg-background text-foreground; }
 }
+
+/* ── Custom utilities ── */
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+html.light .grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(0,0,0,.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0,0,0,.05) 1px, transparent 1px);
+}
+/* Grid inside auth dark panel stays on dark */
+html.light .bg-zinc-950 .grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,.05) 1px, transparent 1px) !important;
+}
+
+.dot-bg {
+  background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+html.light .dot-bg {
+  background-image: radial-gradient(rgba(0,0,0,.06) 1px, transparent 1px);
+}
+
+.emerald-glow {
+  box-shadow: 0 0 0 1px rgba(16,185,129,.25), 0 20px 48px -12px rgba(16,185,129,.35);
+}
+
+.scrollbar-thin::-webkit-scrollbar { width: 6px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(120,120,130,.25); border-radius: 3px; }
+.scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+
+/* ── Animated Auth Layout ────────────────────────────── */
+.auth-anim-page {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #09090b;
+}
+
+/* Animated background shapes */
+.auth-anim-shape {
+  position: absolute;
+  right: 0;
+  top: -5px;
+  height: 140vh;
+  width: 140vw;
+  background: linear-gradient(45deg, #09090b, #10b981);
+  transform: rotate(10deg) skewY(40deg);
+  transform-origin: bottom right;
+  transition: 1.5s ease;
+  transition-delay: 1.6s;
+  z-index: 1;
+}
+.auth-anim-page.active .auth-anim-shape {
+  transform: rotate(0deg) skewY(0deg);
+  transition-delay: 0.5s;
+}
+
+.auth-anim-shape2 {
+  position: absolute;
+  left: 35vw;
+  top: 100%;
+  height: 140vh;
+  width: 140vw;
+  background: #09090b;
+  border-top: 3px solid #10b981;
+  transform: rotate(0deg) skewY(0deg);
+  transform-origin: bottom left;
+  transition: 1.5s ease;
+  transition-delay: 0.5s;
+  z-index: 1;
+}
+.auth-anim-page.active .auth-anim-shape2 {
+  transform: rotate(-11deg) skewY(-41deg);
+  transition-delay: 1.2s;
+}
+
+/* Form boxes — positioned in left / right halves */
+.auth-anim-form {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  padding: 0 6%;
+  z-index: 5;
+}
+.auth-anim-form.login-form  { left: 0; }
+.auth-anim-form.register-form { right: 0; }
+
+/* Login form elements — enter with stagger (--S), exit with stagger (--D) */
+.auth-anim-form.login-form .auth-anim-el {
+  transform: translateX(0%);
+  transition: 0.7s ease;
+  opacity: 1;
+  filter: blur(0px);
+  transition-delay: calc(0.1s * var(--S));
+}
+.auth-anim-page.active .auth-anim-form.login-form .auth-anim-el {
+  transform: translateX(-120%);
+  opacity: 0;
+  filter: blur(10px);
+  transition-delay: calc(0.1s * var(--D));
+}
+
+/* Register form elements — exit quickly (--S), enter with delay (--li) */
+.auth-anim-form.register-form .auth-anim-el {
+  transform: translateX(120%);
+  transition: 0.7s ease;
+  opacity: 0;
+  filter: blur(10px);
+  transition-delay: calc(0.1s * var(--S));
+}
+.auth-anim-page.active .auth-anim-form.register-form .auth-anim-el {
+  transform: translateX(0%);
+  opacity: 1;
+  filter: blur(0px);
+  transition-delay: calc(0.1s * var(--li));
+}
+
+/* Info panels — opposite halves, pointer-events none */
+.auth-anim-info {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-direction: column;
+  padding: 0 6%;
+  z-index: 5;
+  pointer-events: none;
+}
+.auth-anim-info.login-info   { right: 0; text-align: right;  align-items: flex-end; }
+.auth-anim-info.register-info { left: 0; text-align: left; }
+
+/* Login info — visible by default, exits right */
+.auth-anim-info.login-info .auth-anim-el {
+  transform: translateX(0);
+  transition: 0.7s ease;
+  opacity: 1;
+  filter: blur(0px);
+  transition-delay: calc(0.1s * var(--S));
+}
+.auth-anim-page.active .auth-anim-info.login-info .auth-anim-el {
+  transform: translateX(120%);
+  opacity: 0;
+  filter: blur(10px);
+  transition-delay: calc(0.1s * var(--D));
+}
+
+/* Register info — hidden by default, enters from left */
+.auth-anim-info.register-info .auth-anim-el {
+  transform: translateX(-120%);
+  transition: 0.7s ease;
+  opacity: 0;
+  filter: blur(10px);
+  transition-delay: calc(0.1s * var(--S));
+}
+.auth-anim-page.active .auth-anim-info.register-info .auth-anim-el {
+  transform: translateX(0%);
+  opacity: 1;
+  filter: blur(0px);
+  transition-delay: calc(0.1s * var(--li));
+}
+
+/* ════════════════════════════════════════════════════════
+   LIGHT MODE OVERRIDES  (html.light class strategy)
+   ════════════════════════════════════════════════════════ */
+
+/* Text: zinc-50..300 → black / near-black */
+html.light .text-zinc-50,
+html.light .text-zinc-100,
+html.light .text-white  { color: #000000 !important; }
+html.light .text-zinc-200 { color: #0f0f10 !important; }
+html.light .text-zinc-300 { color: #18181b !important; }
+html.light .text-zinc-400 { color: #3f3f46 !important; }
+html.light .text-zinc-500 { color: #52525b !important; }
+html.light .text-zinc-600 { color: #71717a !important; }
+html.light .text-zinc-700 { color: #a1a1aa !important; }
+
+/* Brand — deepen for white background contrast */
+html.light .text-brand-300,
+html.light .text-brand-400 { color: #047857 !important; }
+html.light .text-brand-200 { color: #065f46 !important; }
+
+/* Severity colors — deepen */
+html.light .text-rose-300,  html.light .text-rose-400  { color: #be123c !important; }
+html.light .text-amber-300, html.light .text-amber-400 { color: #b45309 !important; }
+html.light .text-sky-300,   html.light .text-sky-400   { color: #0369a1 !important; }
+
+/* Surfaces: zinc-900/950 transparent variants → white */
+html.light .bg-zinc-900\/60,
+html.light .bg-zinc-900\/40,
+html.light .bg-zinc-900\/30,
+html.light .bg-zinc-900\/95,
+html.light .bg-zinc-950\/40,
+html.light .bg-zinc-950\/30,
+html.light .bg-zinc-950\/60,
+html.light .bg-zinc-950\/70,
+html.light .bg-zinc-950\/80 { background-color: rgba(255,255,255,0.92) !important; }
+
+/* Subtle white-alpha fills → subtle black-alpha */
+html.light .bg-white\/\[0\.015\] { background-color: rgba(0,0,0,0.015) !important; }
+html.light .bg-white\/\[0\.02\]  { background-color: rgba(0,0,0,0.025) !important; }
+html.light .bg-white\/\[0\.03\]  { background-color: rgba(0,0,0,0.04)  !important; }
+html.light .bg-white\/\[0\.04\]  { background-color: rgba(0,0,0,0.05)  !important; }
+html.light .bg-white\/\[0\.05\]  { background-color: rgba(0,0,0,0.06)  !important; }
+html.light .bg-white\/\[0\.06\]  { background-color: rgba(0,0,0,0.07)  !important; }
+html.light .bg-white\/5          { background-color: rgba(0,0,0,0.05)  !important; }
+html.light .bg-white\/10         { background-color: rgba(0,0,0,0.08)  !important; }
+html.light .hover\:bg-white\/5:hover           { background-color: rgba(0,0,0,0.05) !important; }
+html.light .hover\:bg-white\/10:hover          { background-color: rgba(0,0,0,0.08) !important; }
+html.light .hover\:bg-white\/\[0\.03\]:hover   { background-color: rgba(0,0,0,0.04) !important; }
+html.light .hover\:bg-white\/\[0\.04\]:hover   { background-color: rgba(0,0,0,0.05) !important; }
+html.light .hover\:bg-white\/\[0\.05\]:hover   { background-color: rgba(0,0,0,0.06) !important; }
+html.light .hover\:bg-white\/\[0\.06\]:hover   { background-color: rgba(0,0,0,0.07) !important; }
+html.light .hover\:bg-white\/\[0\.07\]:hover   { background-color: rgba(0,0,0,0.07) !important; }
+
+/* Borders: white-alpha → black-alpha */
+html.light .border-white\/5,
+html.light .border-white\/10,
+html.light .border-white\/\[0\.05\],
+html.light .border-white\/\[0\.06\],
+html.light .border-white\/\[0\.07\],
+html.light .border-white\/\[0\.08\],
+html.light .border-white\/\[0\.10\],
+html.light .border-white\/\[0\.12\] { border-color: rgba(0,0,0,0.10) !important; }
+html.light .hover\:border-white\/\[0\.10\]:hover { border-color: rgba(0,0,0,0.14) !important; }
+html.light .hover\:border-white\/\[0\.12\]:hover { border-color: rgba(0,0,0,0.18) !important; }
+html.light .border-zinc-700\/60,
+html.light .border-zinc-700 { border-color: rgba(0,0,0,0.12) !important; }
+
+/* Divider strips */
+html.light .bg-white\/\[0\.05\].h-px,
+html.light .bg-white\/\[0\.06\].h-px,
+html.light .bg-white\/\[0\.08\].w-px { background-color: rgba(0,0,0,0.08) !important; }
+
+/* Primary button — keep emerald; ensure dark text */
+html.light .bg-brand-500 { color: #042f2e !important; }
+
+/* Severity card backgrounds */
+html.light .bg-rose-500\/10                    { background-color: #ffe4e6 !important; }
+html.light .bg-amber-500\/10                   { background-color: #fef3c7 !important; }
+html.light .bg-sky-500\/10                     { background-color: #e0f2fe !important; }
+html.light .bg-brand-500\/10,
+html.light .bg-brand-500\/15                   { background-color: #d1fae5 !important; }
+html.light .bg-brand-500\/\[0\.06\],
+html.light .bg-brand-500\/\[0\.08\]            { background-color: #ecfdf5 !important; }
+
+html.light .border-rose-500\/15,
+html.light .border-rose-500\/20,
+html.light .border-rose-500\/30                { border-color: #fda4af !important; }
+html.light .border-amber-500\/15,
+html.light .border-amber-500\/20,
+html.light .border-amber-500\/30               { border-color: #fcd34d !important; }
+html.light .border-sky-500\/15,
+html.light .border-sky-500\/20,
+html.light .border-sky-500\/30                 { border-color: #7dd3fc !important; }
+html.light .border-brand-500\/20,
+html.light .border-brand-500\/25,
+html.light .border-brand-500\/30,
+html.light .border-brand-500\/40               { border-color: #6ee7b7 !important; }
+
+/* Gradient fills */
+html.light .from-brand-500\/\[0\.06\]  { --tw-gradient-from: rgba(16,185,129,0.08) !important; }
+html.light .from-brand-500\/\[0\.08\]  { --tw-gradient-from: rgba(16,185,129,0.10) !important; }
+
+/* Score ring track on white bg */
+html.light circle.text-white\/\[0\.06\] { color: #e4e4e7 !important; }
+
+/* ── Auth dark panel: ALWAYS stays dark ── */
+html.light .bg-zinc-950 { background-color: #0a0a0a !important; }
+/* Restore text colours inside the dark auth panel */
+html.light .bg-zinc-950 .text-zinc-50,
+html.light .bg-zinc-950 .text-zinc-100,
+html.light .bg-zinc-950 .text-white    { color: #ffffff !important; }
+html.light .bg-zinc-950 .text-zinc-300 { color: #d4d4d8 !important; }
+html.light .bg-zinc-950 .text-zinc-400 { color: #a1a1aa !important; }
+html.light .bg-zinc-950 .text-zinc-500 { color: #71717a !important; }
+html.light .bg-zinc-950 .text-zinc-600 { color: #52525b !important; }
+html.light .bg-zinc-950 .text-brand-300,
+html.light .bg-zinc-950 .text-brand-400 { color: #6ee7b7 !important; }

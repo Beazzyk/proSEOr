@@ -1,3 +1,8 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { ScoreRing } from '@/components/score-ring';
 import { cn } from '@/lib/utils';
 import type { CategoryScores } from '@/modules/analyzer/types';
 
@@ -13,25 +18,27 @@ const CATEGORY_LABELS: Record<keyof CategoryScores, string> = {
   headings: 'Headings',
   content: 'Content',
   technical: 'Technical',
+  images: 'Images',
 };
 
-function scoreColor(score: number): string {
-  if (score >= 80) return 'text-green-600';
-  if (score >= 60) return 'text-amber-500';
-  return 'text-red-500';
-}
+function ProgressBar({ value, max = 20, delay = 0 }: { value: number; max?: number; delay?: number }) {
+  const [filled, setFilled] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setFilled(true), delay);
+    return () => clearTimeout(t);
+  }, [delay]);
 
-function scoreBgColor(score: number): string {
-  if (score >= 80) return 'bg-green-100 border-green-300';
-  if (score >= 60) return 'bg-amber-50 border-amber-300';
-  return 'bg-red-50 border-red-300';
-}
+  const pct = Math.max(0, Math.min(100, (value / max) * 100));
+  const barTone = pct >= 75 ? 'bg-brand-500' : pct >= 50 ? 'bg-amber-400' : 'bg-rose-400';
 
-function barColor(score: number, max = 20): string {
-  const pct = (score / max) * 100;
-  if (pct >= 80) return 'bg-green-500';
-  if (pct >= 60) return 'bg-amber-400';
-  return 'bg-red-400';
+  return (
+    <div className="h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+      <div
+        className={cn('h-full rounded-full transition-all duration-[1200ms] ease-out', barTone)}
+        style={{ width: filled ? `${pct}%` : '0%' }}
+      />
+    </div>
+  );
 }
 
 export function ScoreBadge({ score, categoryScores, previousScore }: ScoreBadgeProps) {
@@ -39,44 +46,37 @@ export function ScoreBadge({ score, categoryScores, previousScore }: ScoreBadgeP
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-6">
-        <div
-          className={cn(
-            'flex h-32 w-32 flex-shrink-0 flex-col items-center justify-center rounded-full border-4',
-            scoreBgColor(score),
-          )}
-        >
-          <span className={cn('text-4xl font-bold', scoreColor(score))}>{score}</span>
-          <span className="text-xs text-muted-foreground">/ 100</span>
-        </div>
-        <div>
-          <p className="text-sm text-muted-foreground">SEO Score</p>
-          {delta !== null && (
-            <p
-              className={cn(
-                'mt-1 text-sm font-medium',
-                delta > 0 ? 'text-green-600' : delta < 0 ? 'text-red-500' : 'text-muted-foreground',
-              )}
-            >
-              {delta > 0 ? `+${delta}` : delta} vs previous analysis
-            </p>
-          )}
-        </div>
+      <div className="flex flex-col items-center text-center">
+        <ScoreRing score={score} size={180} />
+        {delta !== null && (
+          <div className="mt-4 inline-flex items-center gap-1.5 text-[13px]">
+            <span className={cn(
+              'inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-mono font-semibold text-[12px]',
+              delta > 0  && 'text-brand-300 bg-brand-500/10 border-brand-500/20',
+              delta < 0  && 'text-rose-300 bg-rose-500/10 border-rose-500/20',
+              delta === 0 && 'text-zinc-400 bg-white/5 border-white/10',
+            )}>
+              {delta > 0  && <TrendingUp className="h-3 w-3" />}
+              {delta < 0  && <TrendingDown className="h-3 w-3" />}
+              {delta === 0 && <Minus className="h-3 w-3" />}
+              {delta > 0 ? `+${delta}` : delta}
+            </span>
+            <span className="text-zinc-500">vs. previous · <span className="font-mono">{previousScore}</span></span>
+          </div>
+        )}
       </div>
 
-      <div className="space-y-2">
-        {(Object.entries(categoryScores) as [keyof CategoryScores, number][]).map(([key, val]) => (
-          <div key={key} className="space-y-1">
-            <div className="flex justify-between text-xs">
-              <span className="text-muted-foreground">{CATEGORY_LABELS[key]}</span>
-              <span className="font-medium">{val}/20</span>
+      <div className="flex flex-col gap-3">
+        {(Object.entries(categoryScores) as [keyof CategoryScores, number][]).map(([key, val], i) => (
+          <div key={key} className="flex flex-col gap-1.5 animate-slide-up" style={{ animationDelay: `${i * 80}ms` }}>
+            <div className="flex items-center justify-between text-[12.5px]">
+              <span className="text-zinc-300">{CATEGORY_LABELS[key]}</span>
+              <span className="font-mono tabular-nums text-zinc-400">
+                <span className="text-zinc-100 font-semibold">{val}</span>
+                <span className="text-zinc-600">/20</span>
+              </span>
             </div>
-            <div className="h-2 w-full rounded-full bg-muted">
-              <div
-                className={cn('h-2 rounded-full', barColor(val))}
-                style={{ width: `${(val / 20) * 100}%` }}
-              />
-            </div>
+            <ProgressBar value={val} max={20} delay={200 + i * 120} />
           </div>
         ))}
       </div>

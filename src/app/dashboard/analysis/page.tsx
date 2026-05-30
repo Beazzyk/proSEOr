@@ -2,13 +2,9 @@ import { AnalyzeForm } from '@/components/analyze-form';
 
 export default function AnalysisPage() {
   return (
-    <div className="mx-auto max-w-2xl">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Analyze a Page</h1>
-        <p className="mt-2 text-muted-foreground">
-          Enter any public URL to get an AI-powered SEO analysis with optimization recommendations.
-        </p>
-      </div>
+    <div className="relative min-h-screen flex items-start justify-center px-4 md:px-6 pt-10 md:pt-16 pb-24">
+      <div className="absolute inset-0 grid-bg opacity-60 pointer-events-none" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[720px] h-[360px] bg-brand-500/10 blur-[140px] rounded-full pointer-events-none" />
       <AnalyzeForm />
     </div>
   );

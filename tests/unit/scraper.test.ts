@@ -121,4 +121,131 @@ describe('fetchAndParse', () => {
       expect(result.bodyText).not.toContain('INJECT');
     }
   });
+
+  describe('image extraction', () => {
+    it('counts images with standard src attribute', async () => {
+      const html = `<html><body>
+        <img src="photo.jpg" alt="A photo">
+        <img src="banner.jpg">
+      </body></html>`;
+      mockFetch.mockResolvedValue(makeResponse({ ok: true, status: 200, body: html }));
+      const result = await fetchAndParse('https://example.com');
+      expect(isScraperError(result)).toBe(false);
+      if (!isScraperError(result)) {
+        expect(result.images.total).toBe(2);
+        expect(result.images.missingAlt).toBe(1);
+      }
+    });
+
+    it('counts lazy-loaded images using data-src', async () => {
+      const html = `<html><body>
+        <img data-src="lazy1.jpg" alt="Lazy image">
+        <img data-src="lazy2.jpg">
+      </body></html>`;
+      mockFetch.mockResolvedValue(makeResponse({ ok: true, status: 200, body: html }));
+      const result = await fetchAndParse('https://example.com');
+      expect(isScraperError(result)).toBe(false);
+      if (!isScraperError(result)) {
+        expect(result.images.total).toBe(2);
+        expect(result.images.missingAlt).toBe(1);
+      }
+    });
+
+    it('counts lazy-loaded images using data-lazy-src (WordPress)', async () => {
+      const html = `<html><body>
+        <img data-lazy-src="wp-image.jpg" alt="WP image">
+      </body></html>`;
+      mockFetch.mockResolvedValue(makeResponse({ ok: true, status: 200, body: html }));
+      const result = await fetchAndParse('https://example.com');
+      expect(isScraperError(result)).toBe(false);
+      if (!isScraperError(result)) {
+        expect(result.images.total).toBe(1);
+        expect(result.images.missingAlt).toBe(0);
+      }
+    });
+
+    it('skips data URI images (tracking pixels)', async () => {
+      const html = `<html><body>
+        <img src="data:image/gif;base64,R0lGOD" alt="pixel">
+        <img src="real.jpg" alt="real">
+      </body></html>`;
+      mockFetch.mockResolvedValue(makeResponse({ ok: true, status: 200, body: html }));
+      const result = await fetchAndParse('https://example.com');
+      expect(isScraperError(result)).toBe(false);
+      if (!isScraperError(result)) {
+        expect(result.images.total).toBe(1);
+      }
+    });
+
+    it('detects empty alt attributes', async () => {
+      const html = `<html><body>
+        <img src="decorative.jpg" alt="">
+      </body></html>`;
+      mockFetch.mockResolvedValue(makeResponse({ ok: true, status: 200, body: html }));
+      const result = await fetchAndParse('https://example.com');
+      expect(isScraperError(result)).toBe(false);
+      if (!isScraperError(result)) {
+        expect(result.images.total).toBe(1);
+        expect(result.images.emptyAlt).toBe(1);
+        expect(result.images.missingAlt).toBe(0);
+      }
+    });
+
+    it('counts responsive images using srcset only (no src)', async () => {
+      const html = `<html><body>
+        <img srcset="photo-300.jpg 300w, photo-600.jpg 600w" alt="Responsive photo">
+        <img srcset="banner-300.jpg 300w" sizes="100vw">
+      </body></html>`;
+      mockFetch.mockResolvedValue(makeResponse({ ok: true, status: 200, body: html }));
+      const result = await fetchAndParse('https://example.com');
+      expect(isScraperError(result)).toBe(false);
+      if (!isScraperError(result)) {
+        expect(result.images.total).toBe(2);
+        expect(result.images.missingAlt).toBe(1);
+      }
+    });
+
+    it('counts images inside <picture> elements without src', async () => {
+      const html = `<html><body>
+        <picture>
+          <source srcset="image.webp" type="image/webp">
+          <source srcset="image.jpg" type="image/jpeg">
+          <img alt="Picture element image">
+        </picture>
+      </body></html>`;
+      mockFetch.mockResolvedValue(makeResponse({ ok: true, status: 200, body: html }));
+      const result = await fetchAndParse('https://example.com');
+      expect(isScraperError(result)).toBe(false);
+      if (!isScraperError(result)) {
+        expect(result.images.total).toBe(1);
+        expect(result.images.missingAlt).toBe(0);
+      }
+    });
+
+    it('counts data-lazy variant (jQuery lazyload)', async () => {
+      const html = `<html><body>
+        <img data-lazy="jquery-lazy.jpg" alt="jQuery lazy">
+      </body></html>`;
+      mockFetch.mockResolvedValue(makeResponse({ ok: true, status: 200, body: html }));
+      const result = await fetchAndParse('https://example.com');
+      expect(isScraperError(result)).toBe(false);
+      if (!isScraperError(result)) {
+        expect(result.images.total).toBe(1);
+        expect(result.images.missingAlt).toBe(0);
+      }
+    });
+
+    it('skips 1x1 tracking pixels', async () => {
+      const html = `<html><body>
+        <img src="pixel.gif" width="1" height="1">
+        <img src="real.jpg" alt="real" width="800" height="600">
+      </body></html>`;
+      mockFetch.mockResolvedValue(makeResponse({ ok: true, status: 200, body: html }));
+      const result = await fetchAndParse('https://example.com');
+      expect(isScraperError(result)).toBe(false);
+      if (!isScraperError(result)) {
+        expect(result.images.total).toBe(1);
+      }
+    });
+  });
 });

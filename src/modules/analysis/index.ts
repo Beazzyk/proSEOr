@@ -2,8 +2,10 @@ import { fetchAndParse, isScraperError } from '../scraper/index';
 import { analyzePage } from '../analyzer/index';
 import { callClaude } from '../ai/index';
 import { createClient } from '@/lib/supabase/server';
+import { getValidAccessToken, fetchGscData, fetchGa4Data } from '../google/index';
 import type { FullAnalysisResult } from './types';
 import type { AiRecommendations } from '../ai/types';
+import type { GoogleAnalyticsData } from '../google/types';
 
 export type { FullAnalysisResult } from './types';
 
@@ -21,30 +23,71 @@ const FAILED_RECOMMENDATIONS: AiRecommendations = {
   metaDescriptionRewrite: { text: '', reasoning: 'AI analysis failed.' },
   h1Rewrite: { text: '', reasoning: 'AI analysis failed.' },
   overallSummary: 'AI analysis failed. SEO score and issues are still available.',
+  keywordProposals: [],
 };
 
-export async function runAnalysis(url: string, userId: string): Promise<FullAnalysisResult> {
-  // Step 1: Fetch and parse (sanitization applied inside fetchAndParse)
-  const scraped = await fetchAndParse(url);
+async function fetchGoogleData(url: string, userId: string): Promise<GoogleAnalyticsData | undefined> {
+  try {
+    const accessToken = await getValidAccessToken(userId);
+    if (!accessToken) return undefined;
+
+    const supabase = await createClient();
+    const { data: googleSettings } = await supabase
+      .from('user_google_settings')
+      .select('gsc_site_url, ga4_property_id')
+      .eq('user_id', userId)
+      .single();
+
+    const [gscResult, ga4Result] = await Promise.allSettled([
+      googleSettings?.gsc_site_url
+        ? fetchGscData(accessToken, googleSettings.gsc_site_url as string, url)
+        : Promise.resolve(null),
+      googleSettings?.ga4_property_id
+        ? fetchGa4Data(accessToken, googleSettings.ga4_property_id as string, new URL(url).pathname)
+        : Promise.resolve(null),
+    ]);
+
+    return {
+      gsc: gscResult.status === 'fulfilled' ? gscResult.value : null,
+      ga4: ga4Result.status === 'fulfilled' ? ga4Result.value : null,
+    };
+  } catch (err) {
+    console.error('[analysis] Google data fetch failed:', err instanceof Error ? err.message : err);
+    return undefined;
+  }
+}
+
+export async function runAnalysis(url: string, userId: string, targetKeyword?: string): Promise<FullAnalysisResult> {
+  // Step 1: Scrape + Google data in parallel — Google data informs keyword selection
+  const [scraped, googleData] = await Promise.all([
+    fetchAndParse(url),
+    fetchGoogleData(url, userId),
+  ]);
+
   if (isScraperError(scraped)) {
     throw new ScraperError(scraped.message, scraped.code);
   }
 
-  // Step 2: Analyze SEO signals
-  const analysis = analyzePage(scraped);
+  // Step 2: Use top GSC query as keyword when not explicitly provided
+  const keyword = targetKeyword ?? googleData?.gsc?.topQueries[0]?.query;
 
-  // Step 3: Call Claude for AI recommendations (non-fatal on failure)
+  // Step 3: Analyze SEO signals with real keyword from GSC (or inferred if unavailable)
+  const analysis = analyzePage(scraped, keyword);
+
+  // Step 4: Call Claude for AI recommendations (non-fatal on failure)
   let recommendations: AiRecommendations = FAILED_RECOMMENDATIONS;
   let aiStatus: 'success' | 'failed' = 'failed';
+  let aiError: string | undefined;
 
   try {
-    recommendations = await callClaude(analysis, scraped);
+    recommendations = await callClaude(analysis, scraped, googleData);
     aiStatus = 'success';
   } catch (err) {
-    console.error('[analysis] Claude call failed:', err instanceof Error ? err.message : err);
+    aiError = err instanceof Error ? err.message : String(err);
+    console.error('[analysis] Claude call failed:', aiError);
   }
 
-  // Step 4: Persist to database
+  // Step 5: Persist to database
   const supabase = await createClient();
   const resultPayload = {
     url,
@@ -52,9 +95,13 @@ export async function runAnalysis(url: string, userId: string): Promise<FullAnal
     categoryScores: analysis.categoryScores,
     issues: analysis.issues,
     inferredKeyword: analysis.inferredKeyword,
+    relatedKeywords: analysis.relatedKeywords,
     extractedElements: analysis.extractedElements,
     recommendations,
     aiStatus,
+    ...(aiError ? { aiError } : {}),
+    ...(googleData ? { googleData } : {}),
+    ...(scraped.isLikelyJsRendered ? { isJsRendered: true } : {}),
   };
 
   const { data, error } = await supabase
