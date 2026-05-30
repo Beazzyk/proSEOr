@@ -2,15 +2,16 @@ import { describe, it, expect, vi } from 'vitest';
 import { detectIndustry } from '@/modules/vertical/detect';
 import type { SanitizedPage } from '@/modules/scraper/types';
 
-vi.mock('@anthropic-ai/sdk', () => ({
-  default: vi.fn().mockImplementation(() => ({
-    messages: {
+vi.mock('@anthropic-ai/sdk', () => {
+  class MockAnthropic {
+    messages = {
       create: vi.fn().mockResolvedValue({
         content: [{ type: 'text', text: 'unknown' }],
       }),
-    },
-  })),
-}));
+    };
+  }
+  return { default: MockAnthropic };
+});
 
 function makePage(overrides: Partial<SanitizedPage> = {}): SanitizedPage {
   return {
