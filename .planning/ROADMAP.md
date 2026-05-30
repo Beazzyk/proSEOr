@@ -111,8 +111,8 @@ Stripe Checkout, Customer Portal, webhooks, usage limits, paywall. Not in v1 sco
 **Requirements:** SERP-01, SERP-02, SERP-03
 **Plans:** 4 plans
 Plans:
-- [ ] 07-01-PLAN.md — DB migration (user_serp_settings), settings API route, settings UI panel
-- [ ] 07-02-PLAN.md — competitor module (DataForSEO client, fetchCompetitorData, sanitized scraping)
+- [x] 07-01-PLAN.md — DB migration (user_serp_settings), settings API route, settings UI panel
+- [x] 07-02-PLAN.md — competitor module (DataForSEO client, fetchCompetitorData, sanitized scraping)
 - [ ] 07-03-PLAN.md — pipeline + AI integration (extend runAnalysis, buildCompetitorSection, callClaude)
 - [ ] 07-04-PLAN.md — UI (CompetitorPanel component, wire into analysis results page)
 
