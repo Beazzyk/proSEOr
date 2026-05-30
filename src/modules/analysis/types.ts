@@ -1,6 +1,7 @@
 import type { AnalysisResult } from '../analyzer/types';
 import type { AiRecommendations } from '../ai/types';
 import type { GoogleAnalyticsData } from '../google/types';
+import type { IndustryResult } from '../vertical/types';
 
 export type { AnalysisResult } from '../analyzer/types';
 export type { AiRecommendations } from '../ai/types';
@@ -19,5 +20,6 @@ export interface FullAnalysisResult {
   aiError?: string;
   googleData?: GoogleAnalyticsData;
   isJsRendered?: boolean;
+  industryResult?: IndustryResult;
   createdAt: string;
 }

@@ -4,6 +4,8 @@ import type { AiRecommendations } from './types';
 import type { AnalysisResult } from '../analyzer/types';
 import type { SanitizedPage } from '../scraper/types';
 import type { GoogleAnalyticsData } from '../google/types';
+import type { IndustryResult } from '../vertical/types';
+import { loadPlaybook } from '../vertical/detect';
 
 export type { AiRecommendations } from './types';
 export { AiOutputError } from './types';
@@ -60,6 +62,15 @@ const toolInputSchema: Anthropic.Tool['input_schema'] = {
           rationale: { type: 'string', description: 'Why this keyword is a realistic opportunity for this page (1–2 sentences)' },
           intent: { type: 'string', enum: ['informational', 'transactional', 'navigational'], description: 'Primary search intent behind this query' },
           difficulty: { type: 'string', enum: ['low', 'medium', 'high'], description: 'Estimated ranking difficulty based on position data and query specificity' },
+          source: {
+            type: 'string',
+            enum: ['gsc_direct', 'gsc_semantic', 'industry_pattern', 'inferred'],
+            description: 'Data source backing this keyword proposal. Use gsc_direct/gsc_semantic for GSC-backed proposals, industry_pattern for vertical playbook matches, inferred for pure semantic inference.',
+          },
+          confidence: {
+            type: 'number',
+            description: 'Confidence score 0–100. gsc_direct: 85–95, gsc_semantic: 70–84, industry_pattern: 55–75, inferred: 40–65.',
+          },
         },
         required: ['keyword', 'rationale', 'intent', 'difficulty'],
       },
@@ -120,8 +131,9 @@ export async function callClaude(
   analysis: AnalysisResult,
   page: SanitizedPage,
   googleData?: GoogleAnalyticsData,
+  industryResult?: IndustryResult,
 ): Promise<AiRecommendations> {
-  const userMessage = buildUserMessage(analysis, page, googleData);
+  const userMessage = buildUserMessage(analysis, page, googleData, industryResult);
 
   let response: Anthropic.Message;
   try {
@@ -318,7 +330,65 @@ function buildPlatformSection(page: SanitizedPage): string {
   return lines.join('\n');
 }
 
-function buildUserMessage(analysis: AnalysisResult, page: SanitizedPage, googleData?: GoogleAnalyticsData): string {
+function formatIndustryName(industry: string): string {
+  const names: Record<string, string> = {
+    real_estate: 'Real Estate',
+    hospitality: 'Hospitality',
+    local_service: 'Local Service',
+    ecommerce: 'E-Commerce',
+    healthcare: 'Healthcare',
+    education: 'Education',
+    saas: 'SaaS',
+    finance: 'Finance',
+  };
+  return names[industry] ?? industry;
+}
+
+function formatEntityKey(key: string): string {
+  return key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()).trim();
+}
+
+function buildIndustrySection(industryResult?: IndustryResult): string {
+  if (!industryResult || industryResult.industry === 'unknown') return '';
+
+  const lines: string[] = ['\n## Industry Context — use this to tailor recommendations\n'];
+  lines.push(`Detected industry: ${formatIndustryName(industryResult.industry)}`);
+  if (industryResult.subtype) lines.push(`Subtype: ${industryResult.subtype}`);
+  lines.push(`Confidence: ${industryResult.confidence.toFixed(2)}`);
+
+  const entities = industryResult.detectedEntities as Record<string, unknown>;
+  const entityEntries = Object.entries(entities).filter(([, v]) => v !== undefined && v !== null && v !== '');
+  if (entityEntries.length > 0) {
+    lines.push('\nDetected entities:');
+    for (const [k, v] of entityEntries) {
+      lines.push(`- ${formatEntityKey(k)}: ${Array.isArray(v) ? v.join(', ') : String(v)}`);
+    }
+  }
+
+  const playbook = loadPlaybook(industryResult.industry);
+  if (playbook) {
+    lines.push('\nIndustry focus areas (from playbook):');
+    if (playbook.signals.required.length > 0) {
+      lines.push(`- Required signals: ${playbook.signals.required.join(', ')}`);
+    }
+    lines.push(`- Local SEO required: ${playbook.localSeoRequired}`);
+    lines.push(`- Content sections to include: ${playbook.contentSections.join(', ')}`);
+
+    if (playbook.faqTemplates.length > 0) {
+      lines.push('\nTypical user questions:');
+      playbook.faqTemplates.forEach((q) => lines.push(`- ${q}`));
+    }
+
+    if (playbook.keywordPatterns.length > 0) {
+      lines.push('\nKeyword pattern templates for this vertical:');
+      playbook.keywordPatterns.forEach((p) => lines.push(`- ${p}`));
+    }
+  }
+
+  return lines.join('\n');
+}
+
+function buildUserMessage(analysis: AnalysisResult, page: SanitizedPage, googleData?: GoogleAnalyticsData, industryResult?: IndustryResult): string {
   const criticalIssues = analysis.issues.filter((i) => i.severity === 'Critical');
   const warningIssues  = analysis.issues.filter((i) => i.severity === 'Warning');
   const infoIssues     = analysis.issues.filter((i) => i.severity === 'Info');
@@ -417,6 +487,7 @@ Instructions:
 3. Write an H1 rewrite that contains the primary keyword in its natural form (even if the page currently has no H1).
 4. Write an overallSummary of 3–5 sentences: diagnose the page's current state, highlight the most impactful fixes from the detected issues above, and state the expected improvement in visibility or CTR. Reference specific signals (H1 count, keyword placement, missing OG tags, LCP, E-E-A-T) where relevant.
 
+${buildIndustrySection(industryResult)}
 ${buildGoogleSection(googleData)}
 
 Use the ${TOOL_NAME} tool now.`;

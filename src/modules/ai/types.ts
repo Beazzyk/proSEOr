@@ -16,9 +16,14 @@ const KeywordProposalSchema = z.object({
   rationale: z.string().min(1),
   intent: z.enum(['informational', 'transactional', 'navigational']),
   difficulty: z.enum(['low', 'medium', 'high']),
+  /** Data source backing this keyword. Scale for confidence: gsc_direct 85–95, gsc_semantic 70–84, industry_pattern 55–75, inferred 40–65 */
+  source: z.enum(['gsc_direct', 'gsc_semantic', 'industry_pattern', 'inferred']).default('inferred'),
+  /** Confidence score 0–100 (NOT 0–1). */
+  confidence: z.number().min(0).max(100).default(50),
 });
 
 export type KeywordProposal = z.infer<typeof KeywordProposalSchema>;
+export type KeywordSource = 'gsc_direct' | 'gsc_semantic' | 'industry_pattern' | 'inferred';
 
 export const AiRecommendationsSchema = z.object({
   titleRewrite: makeRewriteField(120),

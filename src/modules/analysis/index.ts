@@ -3,9 +3,11 @@ import { analyzePage } from '../analyzer/index';
 import { callClaude } from '../ai/index';
 import { createClient } from '@/lib/supabase/server';
 import { getValidAccessToken, fetchGscData, fetchGa4Data } from '../google/index';
+import { detectIndustry } from '../vertical/index';
 import type { FullAnalysisResult } from './types';
 import type { AiRecommendations } from '../ai/types';
 import type { GoogleAnalyticsData } from '../google/types';
+import type { IndustryResult } from '../vertical/types';
 
 export type { FullAnalysisResult } from './types';
 
@@ -74,13 +76,21 @@ export async function runAnalysis(url: string, userId: string, targetKeyword?: s
   // Step 3: Analyze SEO signals with real keyword from GSC (or inferred if unavailable)
   const analysis = analyzePage(scraped, keyword);
 
+  // Step 3a: Detect industry vertical (non-fatal — unknown industry is a valid result)
+  let industryResult: IndustryResult | undefined;
+  try {
+    industryResult = await detectIndustry(scraped, analysis);
+  } catch (err) {
+    console.error('[analysis] Industry detection failed:', err instanceof Error ? err.message : err);
+  }
+
   // Step 4: Call Claude for AI recommendations (non-fatal on failure)
   let recommendations: AiRecommendations = FAILED_RECOMMENDATIONS;
   let aiStatus: 'success' | 'failed' = 'failed';
   let aiError: string | undefined;
 
   try {
-    recommendations = await callClaude(analysis, scraped, googleData);
+    recommendations = await callClaude(analysis, scraped, googleData, industryResult);
     aiStatus = 'success';
   } catch (err) {
     aiError = err instanceof Error ? err.message : String(err);
@@ -102,6 +112,7 @@ export async function runAnalysis(url: string, userId: string, targetKeyword?: s
     ...(aiError ? { aiError } : {}),
     ...(googleData ? { googleData } : {}),
     ...(scraped.isLikelyJsRendered ? { isJsRendered: true } : {}),
+    ...(industryResult ? { industryResult } : {}),
   };
 
   const { data, error } = await supabase
