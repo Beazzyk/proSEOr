@@ -25,6 +25,7 @@ function makePage(overrides: Partial<SanitizedPage> = {}): SanitizedPage {
     ogDescription: 'Discover the best SEO tools.',
     ogImage: 'https://example.com/og.jpg',
     ogUrl: 'https://example.com',
+    ogType: '',
     structuredDataTypes: ['Article'],
     publishedTime: '2024-01-15T08:00:00Z',
     authorName: 'Test Author',

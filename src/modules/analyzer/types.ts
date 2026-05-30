@@ -37,6 +37,7 @@ export interface ExtractedElements {
   ogDescription: string;
   ogImage: string;
   ogUrl: string;
+  ogType: string;
 
   // Structured data
   structuredDataTypes: string[];

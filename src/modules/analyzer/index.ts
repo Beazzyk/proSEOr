@@ -44,6 +44,7 @@ export function analyzePage(page: SanitizedPage, providedKeyword?: string): Anal
       ogDescription: page.ogDescription,
       ogImage: page.ogImage,
       ogUrl: page.ogUrl,
+      ogType: page.ogType,
       structuredDataTypes: page.structuredDataTypes,
       publishedTime: page.publishedTime,
       authorName: page.authorName,

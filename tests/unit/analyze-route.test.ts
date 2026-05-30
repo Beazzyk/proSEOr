@@ -38,7 +38,7 @@ const MOCK_RESULT = {
     h2s: [], h3s: [], wordCount: 350,
     images: { total: 0, missingAlt: 0, emptyAlt: 0, withoutDimensions: 0, withGenericFilenames: 0 },
     canonical: 'https://example.com', hasViewport: true, langAttr: 'en',
-    robotsNoindex: false, ogTitle: '', ogDescription: '', ogImage: '', ogUrl: '',
+    robotsNoindex: false, ogTitle: '', ogDescription: '', ogImage: '', ogUrl: '', ogType: '',
     structuredDataTypes: [], publishedTime: '', authorName: '',
     lcpImageHasLazy: false, lcpImageHasFetchPriority: false, hasPreloadImage: false,
     internalLinks: 0, externalLinks: 0, linksWithoutAnchorText: 0,
