@@ -5,6 +5,7 @@ import type { AnalysisResult } from '../analyzer/types';
 import type { SanitizedPage } from '../scraper/types';
 import type { GoogleAnalyticsData } from '../google/types';
 import type { IndustryResult } from '../vertical/types';
+import type { CompetitorData } from '../competitor/types';
 import { loadPlaybook } from '../vertical/detect';
 
 export type { AiRecommendations } from './types';
@@ -132,8 +133,9 @@ export async function callClaude(
   page: SanitizedPage,
   googleData?: GoogleAnalyticsData,
   industryResult?: IndustryResult,
+  competitorData?: CompetitorData,
 ): Promise<AiRecommendations> {
-  const userMessage = buildUserMessage(analysis, page, googleData, industryResult);
+  const userMessage = buildUserMessage(analysis, page, googleData, industryResult, competitorData);
 
   let response: Anthropic.Message;
   try {
@@ -388,7 +390,27 @@ function buildIndustrySection(industryResult?: IndustryResult): string {
   return lines.join('\n');
 }
 
-function buildUserMessage(analysis: AnalysisResult, page: SanitizedPage, googleData?: GoogleAnalyticsData, industryResult?: IndustryResult): string {
+function buildCompetitorSection(competitorData?: CompetitorData): string {
+  if (!competitorData || competitorData.competitors.length === 0) return '';
+
+  const lines: string[] = ['\n## Competitor Landscape — use to identify content gaps\n'];
+  lines.push(`Query: ${competitorData.query}\n`);
+
+  competitorData.competitors.forEach((c, i) => {
+    lines.push(`Competitor ${i + 1}: ${c.url}`);
+    lines.push(`- Title: ${c.title || '(missing)'}`);
+    lines.push(`- H1: ${c.h1 || '(missing)'}`);
+    lines.push(`- H2s: ${c.h2s.length > 0 ? c.h2s.join(' | ') : '(none)'}`);
+    lines.push(`- Meta: ${c.metaDescription || '(missing)'}`);
+    lines.push('');
+  });
+
+  lines.push('Gap analysis task: Identify 2-4 specific gaps — elements competitors use in title/H1/H2s that the analyzed page is missing. Be specific: mention exact terms/phrases the competitors have that this page should add.');
+
+  return lines.join('\n');
+}
+
+function buildUserMessage(analysis: AnalysisResult, page: SanitizedPage, googleData?: GoogleAnalyticsData, industryResult?: IndustryResult, competitorData?: CompetitorData): string {
   const criticalIssues = analysis.issues.filter((i) => i.severity === 'Critical');
   const warningIssues  = analysis.issues.filter((i) => i.severity === 'Warning');
   const infoIssues     = analysis.issues.filter((i) => i.severity === 'Info');
@@ -488,6 +510,7 @@ Instructions:
 4. Write an overallSummary of 3–5 sentences: diagnose the page's current state, highlight the most impactful fixes from the detected issues above, and state the expected improvement in visibility or CTR. Reference specific signals (H1 count, keyword placement, missing OG tags, LCP, E-E-A-T) where relevant.
 
 ${buildIndustrySection(industryResult)}
+${buildCompetitorSection(competitorData)}
 ${buildGoogleSection(googleData)}
 
 Use the ${TOOL_NAME} tool now.`;
