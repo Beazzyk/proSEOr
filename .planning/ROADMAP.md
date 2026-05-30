@@ -1,20 +1,29 @@
 # ProSEOr Roadmap
 
 **Milestone:** v1.0
-**Status:** Planning
+**Status:** Active
 **Total phases:** 6
 **Requirements:** 28 v1 requirements
 
 ---
 
-## Phases
+## Phases — v1.0
 
 - [x] **Phase 1: Next.js Scaffold, Auth & Database** — Project skeleton, Supabase auth, DB schema, RLS, and protected routing (completed 2026-04-21)
-- [ ] **Phase 2: Scraper, Analyzer & Sanitization Pipeline** — URL fetching, HTML parsing, SEO issue detection, scoring, and two-layer sanitization
-- [ ] **Phase 3: AI Engine & Analysis Orchestrator** — Claude integration, prompt injection hardening, Zod validation, and the end-to-end `/api/analyze` pipeline
-- [ ] **Phase 4: User Dashboard & Results UI** — URL input form, progress indicator, results view, side-by-side comparison, copy-to-clipboard, and analysis history
-- [ ] ~~**Phase 5: Rate Limiting, Error Handling & Production Hardening**~~ — Deferred to v2 (Upstash, Sentry, error boundaries)
-- [ ] ~~**Phase 6: Billing, Subscriptions & Usage Enforcement**~~ — Deferred to v2 (Stripe Checkout, Customer Portal, webhooks, usage enforcement)
+- [x] **Phase 2: Scraper, Analyzer & Sanitization Pipeline** — URL fetching, HTML parsing, SEO issue detection, scoring, and two-layer sanitization (completed 2026-04-22)
+- [x] **Phase 3: AI Engine & Analysis Orchestrator** — Claude integration, prompt injection hardening, Zod validation, and the end-to-end `/api/analyze` pipeline (completed 2026-04-22)
+- [x] **Phase 4: User Dashboard & Results UI** — URL input form, progress indicator, results view, side-by-side comparison, copy-to-clipboard, and analysis history (completed 2026-04-22)
+- [x] **Phase 5: Google Search Console + GA4 Integration** — OAuth2 flow, token store, GSC query data with opportunity tagging (quick_win/striking_distance/low_ctr), GA4 engagement metrics, keyword proposals, settings page (completed 2026-05-30)
+- [ ] ~~**Phase 6: Rate Limiting, Error Handling & Production Hardening**~~ — Deferred to v2 (Upstash, Sentry, error boundaries)
+- [ ] ~~**Phase 7: Billing, Subscriptions & Usage Enforcement**~~ — Deferred to v2 (Stripe Checkout, Customer Portal, webhooks, usage enforcement)
+
+---
+
+## Phases — v2.0 (Planned)
+
+- [ ] **Phase 6: Vertical Intelligence** — Industry detection, per-industry playbooks, local SEO enrichment, vertical-aware keyword recommendations
+- [ ] **Phase 7: Competitor Context** — Top 3 competitors from GSC/SERP API, title/H1/content gap analysis
+- [ ] **Phase 8: AI Content Generator** — Generate optimized title, meta, FAQ sections, content section scaffolding
 
 ---
 
@@ -70,21 +79,54 @@
 **Plans:** TBD
 **UI hint:** yes
 
-### ~~Phase 5: Billing, Subscriptions & Usage Enforcement~~ — DEFERRED to v2
+### Phase 5: Google Search Console + GA4 Integration
+**Goal:** Users can connect their Google account to pull real Search Console and Analytics data into each analysis — GSC queries with opportunity tagging feed Claude directly, GA4 bounce rate and session duration add behavioral context. Keyword proposals are data-driven, not guessed.
+**Completed:** 2026-05-30
+
+### ~~Phase 6: Rate Limiting, Error Handling & Production Hardening~~ — DEFERRED to v2
+Upstash Redis rate limiting, Sentry, error boundaries. Not in v1 scope.
+
+### ~~Phase 7: Billing, Subscriptions & Usage Enforcement~~ — DEFERRED to v2
 Stripe Checkout, Customer Portal, webhooks, usage limits, paywall. Not in v1 scope.
 
-### ~~Phase 5: Rate Limiting, Error Handling & Production Hardening~~ — DEFERRED to v2
-Upstash Redis rate limiting, Sentry, error boundaries. Not in v1 scope.
+---
+
+## Phase Details — v2.0
+
+### Phase 6: Vertical Intelligence
+**Goal:** The system detects the business category of any analyzed page and tailors all recommendations — keyword suggestions, content gaps, issue priorities — to that specific industry vertical. An apartment listing page gets different advice than a dental clinic or an e-commerce product page.
+**Pipeline:** Scraper → SEO Engine → `detectIndustry()` → Playbook Loader → Prompt Builder → Claude
+**Tier 1 industries:** `real_estate`, `hospitality`, `local_service`, `ecommerce`
+**Tier 2 industries:** `healthcare`, `education`, `saas`, `finance`
+**Detection hierarchy:** URL patterns → structured data (schema.org types) → OG type → keyword heuristics → Claude mini-call (only when confidence < 0.6)
+**Key outputs:**
+- `{ industry, subtype, location, confidence }` from `detectIndustry()`
+- Industry playbooks in `src/modules/vertical/playbooks/` — required elements, keyword patterns, local SEO signals, FAQ templates
+- Vertical-aware keyword proposals with industry-specific rationale
+- Location/district signals extracted and surfaced in recommendations (e.g., "Add Mokotów to H1")
+
+### Phase 7: Competitor Context
+**Goal:** For any analyzed URL, pull top 3–5 ranking competitors (from GSC striking-distance queries or SERP API) and surface content gaps — what competitors have in their title/H1/content that this page is missing.
+**Key outputs:** competitor snapshot, title/H1 gap analysis, missing content sections, backlink signal summary
+
+### Phase 8: AI Content Generator
+**Goal:** Users can generate production-ready content directly from the analysis results — optimized title, meta description, FAQ section (5–10 Q&As), and content section scaffolding — all industry-aware and pre-filled with the detected vertical's signals.
+**Key outputs:** one-click generated title/meta/H1, FAQ generator, content brief with section headings
 
 ---
 
 ## Progress Table
 
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 1. Next.js Scaffold, Auth & Database | 7/7 | Complete    | 2026-04-21 |
-| 2. Scraper, Analyzer & Sanitization Pipeline | 0/5 | Not started | - |
-| 3. AI Engine & Analysis Orchestrator | 0/4 | Not started | - |
-| 4. User Dashboard & Results UI | 0/3 | Not started | - |
-| ~~5. Rate Limiting & Hardening~~ | — | Deferred to v2 | - |
-| ~~6. Billing~~ | — | Deferred to v2 | - |
+| Phase | Status | Completed |
+|-------|--------|-----------|
+| 1. Next.js Scaffold, Auth & Database | Complete | 2026-04-21 |
+| 2. Scraper, Analyzer & Sanitization Pipeline | Complete | 2026-04-22 |
+| 3. AI Engine & Analysis Orchestrator | Complete | 2026-04-22 |
+| 4. User Dashboard & Results UI | Complete | 2026-04-22 |
+| 5. Google Search Console + GA4 Integration | Complete | 2026-05-30 |
+| ~~6. Rate Limiting & Hardening~~ | Deferred to v2 | - |
+| ~~7. Billing~~ | Deferred to v2 | - |
+| **v2.0** | | |
+| 6. Vertical Intelligence | Planned | - |
+| 7. Competitor Context | Planned | - |
+| 8. AI Content Generator | Planned | - |
