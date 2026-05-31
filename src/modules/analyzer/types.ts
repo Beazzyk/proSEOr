@@ -18,6 +18,8 @@ export interface ExtractedElements {
   h2s: string[];
   h3s: string[];
   wordCount: number;
+  /** Body text excerpt stored for downstream AI content generation prompts */
+  bodyText?: string;
   images: {
     total: number;
     missingAlt: number;

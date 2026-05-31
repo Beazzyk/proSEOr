@@ -35,6 +35,7 @@ export function analyzePage(page: SanitizedPage, providedKeyword?: string): Anal
       h2s: page.h2s,
       h3s: page.h3s,
       wordCount: page.wordCount,
+      bodyText: page.bodyText,
       images: page.images,
       canonical: page.canonical,
       hasViewport: page.hasViewport,

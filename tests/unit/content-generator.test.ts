@@ -1,13 +1,15 @@
 import { describe, it, expect, vi } from 'vitest';
 import { ContentGeneratorOutputSchema } from '@/modules/content-generator/types';
+import type { FullAnalysisResult } from '@/modules/analysis/types';
 
-vi.mock('@anthropic-ai/sdk', () => ({
-  default: vi.fn().mockImplementation(() => ({
-    messages: {
+vi.mock('@anthropic-ai/sdk', () => {
+  class MockAnthropic {
+    messages = {
       create: vi.fn(),
-    },
-  })),
-}));
+    };
+  }
+  return { default: MockAnthropic };
+});
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
@@ -24,6 +26,60 @@ const VALID_OUTPUT = {
     })),
   },
 };
+
+/** Minimal valid FullAnalysisResult for prompt builder tests */
+function makeResult(overrides: Partial<FullAnalysisResult> = {}): FullAnalysisResult {
+  return {
+    analysisId: 'test-id',
+    url: 'https://example.com',
+    score: 72,
+    categoryScores: { title: 15, metaDescription: 12, headings: 14, content: 16, technical: 15, images: 10 },
+    issues: [],
+    inferredKeyword: 'test keyword',
+    relatedKeywords: [],
+    extractedElements: {
+      title: 'Test Page Title',
+      metaDescription: 'Test meta description',
+      h1: 'Test H1',
+      h1Count: 1,
+      h2s: [],
+      h3s: [],
+      wordCount: 100,
+      bodyText: 'Sample body text for testing purposes.',
+      images: { total: 0, missingAlt: 0, emptyAlt: 0, withoutDimensions: 0, withGenericFilenames: 0 },
+      canonical: '',
+      hasViewport: true,
+      langAttr: 'en',
+      robotsNoindex: false,
+      ogTitle: '',
+      ogDescription: '',
+      ogImage: '',
+      ogUrl: '',
+      ogType: '',
+      structuredDataTypes: [],
+      publishedTime: '',
+      authorName: '',
+      lcpImageHasLazy: false,
+      lcpImageHasFetchPriority: false,
+      hasPreloadImage: false,
+      internalLinks: 0,
+      externalLinks: 0,
+      linksWithoutAnchorText: 0,
+      isWordPress: false,
+      wordPressSeoPlugin: 'none',
+    },
+    recommendations: {
+      titleRewrite: { text: 'Rewritten title', reasoning: 'Because.' },
+      metaDescriptionRewrite: { text: 'Rewritten meta description that is longer.', reasoning: 'Because.' },
+      h1Rewrite: { text: 'Rewritten H1 heading', reasoning: 'Because.' },
+      overallSummary: 'Overall summary here.',
+      keywordProposals: [],
+    },
+    aiStatus: 'success',
+    createdAt: '2026-05-01T00:00:00Z',
+    ...overrides,
+  };
+}
 
 // ── GEN-01: Schema validation ─────────────────────────────────────────────────
 
@@ -102,99 +158,61 @@ describe('ContentGeneratorOutputSchema', () => {
 describe('buildContentPrompt', () => {
   it('GEN-04: return value contains <untrusted_content> opening tag', async () => {
     const { buildContentPrompt } = await import('@/modules/content-generator/index');
-    const prompt = buildContentPrompt({
-      analysisId: 'test-id',
-      url: 'https://example.com',
-      score: 72,
-      categoryScores: { title: 15, metaDescription: 12, headings: 14, content: 16, technical: 15 },
-      issues: [],
-      inferredKeyword: 'test keyword',
-      relatedKeywords: [],
-      extractedElements: {
-        title: 'Test Page Title',
-        metaDescription: 'Test meta description',
-        h1: 'Test H1',
-        h2s: [],
-        bodyText: 'Sample body text for testing purposes.',
-      },
-      recommendations: {
-        titleRewrite: { text: 'Rewritten title', reasoning: 'Because.' },
-        metaDescriptionRewrite: { text: 'Rewritten meta description that is longer.', reasoning: 'Because.' },
-        h1Rewrite: { text: 'Rewritten H1 heading', reasoning: 'Because.' },
-        overallSummary: 'Overall summary here.',
-        keywordProposals: [],
-      },
-      aiStatus: 'success',
-      createdAt: '2026-05-01T00:00:00Z',
-    });
+    const prompt = buildContentPrompt(makeResult());
     expect(prompt).toContain('<untrusted_content>');
   });
 
   it('GEN-05: return value contains </untrusted_content> closing tag', async () => {
     const { buildContentPrompt } = await import('@/modules/content-generator/index');
-    const prompt = buildContentPrompt({
-      analysisId: 'test-id',
-      url: 'https://example.com',
-      score: 72,
-      categoryScores: { title: 15, metaDescription: 12, headings: 14, content: 16, technical: 15 },
-      issues: [],
-      inferredKeyword: 'test keyword',
-      relatedKeywords: [],
-      extractedElements: {
-        title: 'Test Page Title',
-        metaDescription: 'Test meta description',
-        h1: 'Test H1',
-        h2s: [],
-        bodyText: 'Sample body text for testing purposes.',
-      },
-      recommendations: {
-        titleRewrite: { text: 'Rewritten title', reasoning: 'Because.' },
-        metaDescriptionRewrite: { text: 'Rewritten meta description that is longer.', reasoning: 'Because.' },
-        h1Rewrite: { text: 'Rewritten H1 heading', reasoning: 'Because.' },
-        overallSummary: 'Overall summary here.',
-        keywordProposals: [],
-      },
-      aiStatus: 'success',
-      createdAt: '2026-05-01T00:00:00Z',
-    });
+    const prompt = buildContentPrompt(makeResult());
     expect(prompt).toContain('</untrusted_content>');
   });
 
   it('GEN-06: with real_estate industry, includes at least one faqTemplate string from the playbook', async () => {
     const { buildContentPrompt } = await import('@/modules/content-generator/index');
-    const prompt = buildContentPrompt({
-      analysisId: 'test-id',
-      url: 'https://example.com',
-      score: 72,
-      categoryScores: { title: 15, metaDescription: 12, headings: 14, content: 16, technical: 15 },
-      issues: [],
-      inferredKeyword: 'apartament Warszawa',
-      relatedKeywords: [],
-      extractedElements: {
-        title: 'Apartament na sprzedaz',
-        metaDescription: 'Opis',
-        h1: 'Apartament',
-        h2s: [],
-        bodyText: 'Mieszkanie do sprzedazy.',
-      },
-      recommendations: {
-        titleRewrite: { text: 'Rewritten title', reasoning: 'Because.' },
-        metaDescriptionRewrite: { text: 'Rewritten meta description that is longer.', reasoning: 'Because.' },
-        h1Rewrite: { text: 'Rewritten H1 heading', reasoning: 'Because.' },
-        overallSummary: 'Overall summary here.',
-        keywordProposals: [],
-      },
-      aiStatus: 'success',
-      industryResult: {
-        industry: 'real_estate',
-        confidence: 0.95,
-        detectedEntities: { city: 'Warszawa', district: 'Mokotow', propertyType: 'apartament' },
-        subtype: 'apartment_listing',
-      },
-      createdAt: '2026-05-01T00:00:00Z',
-    });
+    const prompt = buildContentPrompt(
+      makeResult({
+        inferredKeyword: 'apartament Warszawa',
+        extractedElements: {
+          title: 'Apartament na sprzedaz',
+          metaDescription: 'Opis',
+          h1: 'Apartament',
+          h1Count: 1,
+          h2s: [],
+          h3s: [],
+          wordCount: 50,
+          bodyText: 'Mieszkanie do sprzedazy.',
+          images: { total: 0, missingAlt: 0, emptyAlt: 0, withoutDimensions: 0, withGenericFilenames: 0 },
+          canonical: '',
+          hasViewport: true,
+          langAttr: 'pl',
+          robotsNoindex: false,
+          ogTitle: '',
+          ogDescription: '',
+          ogImage: '',
+          ogUrl: '',
+          ogType: '',
+          structuredDataTypes: [],
+          publishedTime: '',
+          authorName: '',
+          lcpImageHasLazy: false,
+          lcpImageHasFetchPriority: false,
+          hasPreloadImage: false,
+          internalLinks: 0,
+          externalLinks: 0,
+          linksWithoutAnchorText: 0,
+          isWordPress: false,
+          wordPressSeoPlugin: 'none',
+        },
+        industryResult: {
+          industry: 'real_estate',
+          confidence: 0.95,
+          detectedEntities: { city: 'Warszawa', district: 'Mokotow', propertyType: 'apartament' },
+          subtype: 'apartment_listing',
+        },
+      }),
+    );
     // The real_estate playbook has faqTemplates containing "property_type" or substituted versions
-    // The prompt should include at least one FAQ seed question (possibly with substituted values)
     const hasPlaybookContent =
       prompt.includes('Jak kupić') ||
       prompt.includes('Ile kosztuje') ||
@@ -206,82 +224,41 @@ describe('buildContentPrompt', () => {
 
   it('GEN-07: with competitor data, includes at least one h2 from competitors[0].h2s', async () => {
     const { buildContentPrompt } = await import('@/modules/content-generator/index');
-    const prompt = buildContentPrompt({
-      analysisId: 'test-id',
-      url: 'https://example.com',
-      score: 72,
-      categoryScores: { title: 15, metaDescription: 12, headings: 14, content: 16, technical: 15 },
-      issues: [],
-      inferredKeyword: 'test keyword',
-      relatedKeywords: [],
-      extractedElements: {
-        title: 'Test Page Title',
-        metaDescription: 'Test meta description',
-        h1: 'Test H1',
-        h2s: [],
-        bodyText: 'Sample body text for testing.',
-      },
-      recommendations: {
-        titleRewrite: { text: 'Rewritten title', reasoning: 'Because.' },
-        metaDescriptionRewrite: { text: 'Rewritten meta description that is longer.', reasoning: 'Because.' },
-        h1Rewrite: { text: 'Rewritten H1 heading', reasoning: 'Because.' },
-        overallSummary: 'Overall summary here.',
-        keywordProposals: [],
-      },
-      aiStatus: 'success',
-      competitorData: {
-        query: 'test keyword',
-        competitors: [
-          {
-            url: 'https://competitor.com',
-            title: 'Competitor Title',
-            metaDescription: 'Competitor meta',
-            h1: 'Competitor H1',
-            h2s: ['Unique Competitor H2 Heading One', 'Unique Competitor H2 Heading Two'],
-          },
-        ],
-      },
-      createdAt: '2026-05-01T00:00:00Z',
-    });
+    const prompt = buildContentPrompt(
+      makeResult({
+        competitorData: {
+          query: 'test keyword',
+          competitors: [
+            {
+              url: 'https://competitor.com',
+              title: 'Competitor Title',
+              metaDescription: 'Competitor meta',
+              h1: 'Competitor H1',
+              h2s: ['Unique Competitor H2 Heading One', 'Unique Competitor H2 Heading Two'],
+            },
+          ],
+        },
+      }),
+    );
     expect(prompt).toContain('Unique Competitor H2 Heading One');
   });
 
   it('with industry = unknown, does not throw and returns a string with generic FAQ seeds', async () => {
     const { buildContentPrompt } = await import('@/modules/content-generator/index');
-    let prompt: string;
+    let prompt = '';
     expect(() => {
-      prompt = buildContentPrompt({
-        analysisId: 'test-id',
-        url: 'https://example.com',
-        score: 50,
-        categoryScores: { title: 10, metaDescription: 10, headings: 10, content: 10, technical: 10 },
-        issues: [],
-        inferredKeyword: 'generic topic',
-        relatedKeywords: [],
-        extractedElements: {
-          title: 'Generic Page',
-          metaDescription: 'Generic meta',
-          h1: 'Generic H1',
-          h2s: [],
-          bodyText: 'Generic body text here.',
-        },
-        recommendations: {
-          titleRewrite: { text: 'Rewritten title', reasoning: 'Because.' },
-          metaDescriptionRewrite: { text: 'Rewritten meta description that is longer.', reasoning: 'Because.' },
-          h1Rewrite: { text: 'Rewritten H1 heading', reasoning: 'Because.' },
-          overallSummary: 'Overall summary here.',
-          keywordProposals: [],
-        },
-        aiStatus: 'success',
-        industryResult: {
-          industry: 'unknown',
-          confidence: 0,
-          detectedEntities: {},
-        },
-        createdAt: '2026-05-01T00:00:00Z',
-      });
+      prompt = buildContentPrompt(
+        makeResult({
+          inferredKeyword: 'generic topic',
+          industryResult: {
+            industry: 'unknown',
+            confidence: 0,
+            detectedEntities: {},
+          },
+        }),
+      );
     }).not.toThrow();
     // Generic seeds should contain FAQ-like content about the topic
-    expect(prompt!).toContain('generic topic');
+    expect(prompt).toContain('generic topic');
   });
 });
