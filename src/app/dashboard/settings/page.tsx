@@ -21,7 +21,7 @@ export default async function SettingsPage() {
 
   const { data: serpSettings } = await supabase
     .from('user_serp_settings')
-    .select('dataforseo_login, dataforseo_key')
+    .select('serpapi_key')
     .eq('user_id', user.id)
     .single();
 
@@ -47,8 +47,7 @@ export default async function SettingsPage() {
 
           {/* Competitor SERP API */}
           <SerpSettingsPanel
-            initialLogin={serpSettings?.dataforseo_login as string | null ?? null}
-            initialKey={serpSettings?.dataforseo_key as string | null ?? null}
+            initialKey={serpSettings?.serpapi_key as string | null ?? null}
           />
 
           {/* Account section */}
