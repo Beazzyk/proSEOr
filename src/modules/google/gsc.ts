@@ -87,6 +87,16 @@ async function querySearchAnalytics(
   });
 }
 
+function alternateTrailingSlash(url: string): string {
+  // GSC stores URLs either with or without trailing slash — try the other form on miss
+  if (url === 'https://' || url === 'http://' || url.endsWith('://')) return url;
+  const qIdx = url.indexOf('?');
+  const base = qIdx >= 0 ? url.slice(0, qIdx) : url;
+  const qs = qIdx >= 0 ? url.slice(qIdx) : '';
+  if (base.endsWith('/')) return base.slice(0, -1) + qs;
+  return base + '/' + qs;
+}
+
 export async function fetchGscData(
   accessToken: string,
   siteUrl: string,
@@ -97,10 +107,15 @@ export async function fetchGscData(
   const startDate = new Date(endDate.getTime() - days * 24 * 3600 * 1000);
   const fmt = (d: Date) => d.toISOString().slice(0, 10);
 
-  const [pageRows, siteRows] = await Promise.all([
+  const [rawPageRows, siteRows] = await Promise.all([
     querySearchAnalytics(accessToken, siteUrl, days, pageUrl, 25),
     querySearchAnalytics(accessToken, siteUrl, days, undefined, 15),
   ]);
+
+  // Retry with alternate trailing-slash form if exact URL returned no data
+  const pageRows = rawPageRows.length > 0
+    ? rawPageRows
+    : await querySearchAnalytics(accessToken, siteUrl, days, alternateTrailingSlash(pageUrl), 25);
 
   const totalClicks = pageRows.reduce((s, r) => s + r.clicks, 0);
   const totalImpressions = pageRows.reduce((s, r) => s + r.impressions, 0);
