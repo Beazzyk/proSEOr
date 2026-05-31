@@ -258,7 +258,7 @@ describe('buildContentPrompt', () => {
         }),
       );
     }).not.toThrow();
-    // Generic seeds should contain FAQ-like content about the topic
-    expect(prompt).toContain('generic topic');
+    // Generic seeds should contain static FAQ-like content (no scraped keyword interpolation)
+    expect(prompt).toContain('What is this service and how does it work?');
   });
 });

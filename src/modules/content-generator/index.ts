@@ -89,12 +89,12 @@ export function buildContentPrompt(result: FullAnalysisResult): string {
       lines.push('');
     }
   } else {
-    // Generic seeds when industry is unknown
-    const topic = result.inferredKeyword || 'this topic';
+    // Static generic seeds — no interpolation of scraped data outside the fence (T-08-02 mitigation).
+    // The inferred keyword is already available to Claude inside <untrusted_content> via Title/H1.
     lines.push('## FAQ seeds (generic — no specific industry detected):');
-    lines.push(`- What is ${topic} and how does it work?`);
-    lines.push(`- What are the main benefits of ${topic}?`);
-    lines.push(`- How to get started with ${topic}?`);
+    lines.push('- What is this service and how does it work?');
+    lines.push('- What are the main benefits?');
+    lines.push('- How do I get started?');
     lines.push('');
   }
 
