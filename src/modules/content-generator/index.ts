@@ -159,7 +159,12 @@ export async function callClaudeForContent(result: FullAnalysisResult): Promise<
 
   const toolUseBlock = response.content.find((b) => b.type === 'tool_use');
   if (!toolUseBlock || toolUseBlock.type !== 'tool_use') {
-    throw new AiOutputError('Claude did not return a tool_use response.', 'NO_TOOL_USE');
+    const stopReason = response.stop_reason ?? 'unknown';
+    console.error('[content-generator] No tool_use block. stop_reason:', stopReason);
+    throw new AiOutputError(
+      `Claude did not return a tool_use response (stop_reason: ${stopReason}).`,
+      stopReason === 'max_tokens' ? 'MAX_TOKENS' : 'NO_TOOL_USE',
+    );
   }
 
   const parsed = ContentGeneratorOutputSchema.safeParse(toolUseBlock.input);
