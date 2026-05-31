@@ -6,8 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 export const runtime = 'nodejs';
 
 const BodySchema = z.object({
-  dataforseoLogin: z.string().nullable().optional(),
-  dataforseoKey: z.string().nullable().optional(),
+  serpapiKey: z.string().nullable().optional(),
 });
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
@@ -22,8 +21,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     .from('user_serp_settings')
     .upsert({
       user_id: user.id,
-      dataforseo_login: parsed.data.dataforseoLogin ?? null,
-      dataforseo_key: parsed.data.dataforseoKey ?? null,
+      serpapi_key: parsed.data.serpapiKey ?? null,
       updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id' });
 
@@ -37,9 +35,9 @@ export async function GET(): Promise<NextResponse> {
   const supabase = await createClient();
   const { data } = await supabase
     .from('user_serp_settings')
-    .select('dataforseo_login, dataforseo_key')
+    .select('serpapi_key')
     .eq('user_id', user.id)
     .single();
 
-  return NextResponse.json(data ?? { dataforseo_login: null, dataforseo_key: null });
+  return NextResponse.json(data ?? { serpapi_key: null });
 }
