@@ -62,6 +62,34 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const existingResult = row.result as FullAnalysisResult;
 
+    // Quota check: free-tier users are capped at the same monthly limit as analyses.
+    // Content generation is a paid Claude call — must enforce before invoking the AI.
+    const currentMonth = new Date().toISOString().slice(0, 7); // 'YYYY-MM'
+    const { data: sub } = await supabase
+      .from('subscriptions')
+      .select('tier, status')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    const isFreeTier = !sub || sub.tier === 'free';
+    if (isFreeTier) {
+      const { data: usage } = await supabase
+        .from('usage_tracking')
+        .select('analysis_count')
+        .eq('user_id', user.id)
+        .eq('month', currentMonth)
+        .maybeSingle();
+
+      const count = usage?.analysis_count ?? 0;
+      const FREE_TIER_MONTHLY_LIMIT = 10;
+      if (count >= FREE_TIER_MONTHLY_LIMIT) {
+        return NextResponse.json(
+          { error: 'Content generation limit reached. Upgrade your plan.', code: 'QUOTA_EXCEEDED' },
+          { status: 402 },
+        );
+      }
+    }
+
     // Generate content via Claude
     const generatedContent = await callClaudeForContent(existingResult);
 
