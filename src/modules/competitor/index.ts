@@ -11,21 +11,16 @@ function trunc(s: string, max: number): string {
   return s.length > max ? s.slice(0, max) : s;
 }
 
-// ── DataForSEO SERP response shape ─────────────────────────────────────────────
+// ── SerpAPI organic result shape ───────────────────────────────────────────────
 
-interface DataForSeoItem {
-  type: string;
-  url: string;
+interface SerpApiOrganicResult {
+  link: string;
   title: string;
-  description: string;
+  snippet?: string;
 }
 
-interface DataForSeoResponse {
-  tasks?: Array<{
-    result?: Array<{
-      items?: DataForSeoItem[];
-    }>;
-  }>;
+interface SerpApiResponse {
+  organic_results?: SerpApiOrganicResult[];
 }
 
 // ── Main export ────────────────────────────────────────────────────────────────
@@ -39,61 +34,48 @@ export async function fetchCompetitorData(
     const supabase = await createClient();
     const { data: serpSettings } = await supabase
       .from('user_serp_settings')
-      .select('dataforseo_login, dataforseo_key')
+      .select('serpapi_key')
       .eq('user_id', userId)
       .single();
 
-    const login = serpSettings?.dataforseo_login;
-    const key = serpSettings?.dataforseo_key;
+    const key = serpSettings?.serpapi_key;
 
-    if (!login || !key) {
+    if (!key) {
       // No credentials configured — silent skip
       return undefined;
     }
 
-    // Step 2: DataForSEO SERP call
-    const authHeader = `Basic ${Buffer.from(`${login}:${key}`).toString('base64')}`;
-    const serpResponse = await fetch(
-      'https://api.dataforseo.com/v3/serp/google/organic/live/regular',
-      {
-        method: 'POST',
-        headers: {
-          Authorization: authHeader,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify([
-          {
-            keyword: query,
-            location_code: 2840,
-            language_code: 'en',
-            depth: 10,
-          },
-        ]),
-        signal: AbortSignal.timeout(30_000),
-      },
-    );
+    // Step 2: SerpAPI SERP call
+    const url = `https://serpapi.com/search.json?engine=google&q=${encodeURIComponent(query)}&api_key=${encodeURIComponent(key)}&num=10&gl=us&hl=en`;
+    const serpResponse = await fetch(url, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(15_000),
+    });
 
     if (!serpResponse.ok) {
-      if (serpResponse.status === 429) {
-        console.error(`[competitor] DataForSEO rate limit (429) for user ${userId}`);
+      if (serpResponse.status === 401) {
+        console.error(`[competitor] SerpAPI invalid API key for user ${userId}`);
+      } else if (serpResponse.status === 429) {
+        console.error(`[competitor] SerpAPI rate limit reached for user ${userId}`);
       } else {
-        console.error(`[competitor] DataForSEO API error: ${serpResponse.status}`);
+        console.error(`[competitor] SerpAPI error: ${serpResponse.status}`);
       }
       return undefined;
     }
 
-    const json = (await serpResponse.json()) as DataForSeoResponse;
+    const json = (await serpResponse.json()) as SerpApiResponse;
 
-    const items: DataForSeoItem[] = json?.tasks?.[0]?.result?.[0]?.items ?? [];
-    const organicUrls = items
-      .filter((item) => item.type === 'organic')
+    const organicResults: SerpApiOrganicResult[] = json?.organic_results ?? [];
+    const competitorUrls = organicResults
+      .filter((r) => r.link)
       .slice(0, 3) // per D-02: top 3 only
-      .map((item) => item.url);
+      .map((r) => r.link);
 
     // Step 3: Scrape each competitor page
     const competitors: CompetitorSnapshot[] = [];
 
-    for (const competitorUrl of organicUrls) {
+    for (const competitorUrl of competitorUrls) {
       const scraped = await fetchAndParse(competitorUrl);
 
       if (isScraperError(scraped)) {
