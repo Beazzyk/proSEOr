@@ -119,6 +119,12 @@ Plans:
 ### Phase 8: AI Content Generator
 **Goal:** Users can generate production-ready content directly from the analysis results — optimized title, meta description, FAQ section (5–10 Q&As), and content section scaffolding — all industry-aware and pre-filled with the detected vertical's signals.
 **Key outputs:** one-click generated title/meta/H1, FAQ generator, content brief with section headings
+**Depends on:** Phase 7
+**Requirements:** GEN-01, GEN-02, GEN-03, GEN-04, GEN-05, GEN-06, GEN-07
+**Plans:** 2 plans
+Plans:
+- [ ] 08-01-PLAN.md — content-generator module (types, callClaudeForContent, buildContentPrompt), API route POST /api/generate-content, unit tests
+- [ ] 08-02-PLAN.md — ContentGeneratorPanel component + wire into analysis results page
 
 ---
 
