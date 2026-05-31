@@ -4,10 +4,12 @@ import { callClaude } from '../ai/index';
 import { createClient } from '@/lib/supabase/server';
 import { getValidAccessToken, fetchGscData, fetchGa4Data } from '../google/index';
 import { detectIndustry } from '../vertical/index';
+import { fetchCompetitorData } from '../competitor/index';
 import type { FullAnalysisResult } from './types';
 import type { AiRecommendations } from '../ai/types';
 import type { GoogleAnalyticsData } from '../google/types';
 import type { IndustryResult } from '../vertical/types';
+import type { CompetitorData } from '../competitor/types';
 
 export type { FullAnalysisResult } from './types';
 
@@ -84,13 +86,28 @@ export async function runAnalysis(url: string, userId: string, targetKeyword?: s
     console.error('[analysis] Industry detection failed:', err instanceof Error ? err.message : err);
   }
 
+  // Step 3b: Fetch competitor data (non-fatal — uses resolved keyword from GSC or inferred)
+  let competitorData: CompetitorData | undefined;
+  try {
+    const serpQuery =
+      googleData?.gsc?.topQueries.find(q => q.opportunity === 'striking_distance')?.query
+      ?? googleData?.gsc?.topQueries[0]?.query
+      ?? analysis.inferredKeyword;
+
+    if (serpQuery) {
+      competitorData = await fetchCompetitorData(serpQuery, userId);
+    }
+  } catch (err) {
+    console.error('[analysis] Competitor data fetch failed:', err instanceof Error ? err.message : err);
+  }
+
   // Step 4: Call Claude for AI recommendations (non-fatal on failure)
   let recommendations: AiRecommendations = FAILED_RECOMMENDATIONS;
   let aiStatus: 'success' | 'failed' = 'failed';
   let aiError: string | undefined;
 
   try {
-    recommendations = await callClaude(analysis, scraped, googleData, industryResult);
+    recommendations = await callClaude(analysis, scraped, googleData, industryResult, competitorData);
     aiStatus = 'success';
   } catch (err) {
     aiError = err instanceof Error ? err.message : String(err);
@@ -113,6 +130,7 @@ export async function runAnalysis(url: string, userId: string, targetKeyword?: s
     ...(googleData ? { googleData } : {}),
     ...(scraped.isLikelyJsRendered ? { isJsRendered: true } : {}),
     ...(industryResult ? { industryResult } : {}),
+    ...(competitorData ? { competitorData } : {}),
   };
 
   const { data, error } = await supabase
