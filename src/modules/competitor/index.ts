@@ -1,4 +1,3 @@
-import { createClient } from '@/lib/supabase/server';
 import { fetchAndParse, isScraperError } from '../scraper/index';
 import { sanitizeText } from '../scraper/sanitize';
 import type { CompetitorSnapshot, CompetitorData } from './types';
@@ -27,21 +26,13 @@ interface SerpApiResponse {
 
 export async function fetchCompetitorData(
   query: string,
-  userId: string,
+  _userId: string,
 ): Promise<CompetitorData | undefined> {
   try {
-    // Step 1: Credential fetch — non-fatal, return undefined if not configured
-    const supabase = await createClient();
-    const { data: serpSettings } = await supabase
-      .from('user_serp_settings')
-      .select('serpapi_key')
-      .eq('user_id', userId)
-      .single();
-
-    const key = serpSettings?.serpapi_key;
+    // Step 1: Read shared server-side API key from env — silent skip if not configured
+    const key = process.env.SERP_API_KEY;
 
     if (!key) {
-      // No credentials configured — silent skip
       return undefined;
     }
 
@@ -55,9 +46,9 @@ export async function fetchCompetitorData(
 
     if (!serpResponse.ok) {
       if (serpResponse.status === 401) {
-        console.error(`[competitor] SerpAPI invalid API key for user ${userId}`);
+        console.error(`[competitor] SerpAPI invalid API key`);
       } else if (serpResponse.status === 429) {
-        console.error(`[competitor] SerpAPI rate limit reached for user ${userId}`);
+        console.error(`[competitor] SerpAPI rate limit reached`);
       } else {
         console.error(`[competitor] SerpAPI error: ${serpResponse.status}`);
       }

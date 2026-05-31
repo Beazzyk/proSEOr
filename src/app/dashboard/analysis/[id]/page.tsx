@@ -70,14 +70,7 @@ export default async function AnalysisResultPage({ params }: PageProps) {
 
   const previousScore = prev ? (prev.score as number) : undefined;
 
-  // Check if user has SerpAPI credentials configured (drives CTA vs empty in CompetitorPanel)
-  const { data: serpSettings } = await supabase
-    .from('user_serp_settings')
-    .select('serpapi_key')
-    .eq('user_id', user.id)
-    .single();
-
-  const hasSerp = !!(serpSettings?.serpapi_key);
+  const hasSerp = !!process.env.SERP_API_KEY;
 
   const { extractedElements, recommendations } = result;
 
