@@ -60,6 +60,15 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
 
+    // Narrow runtime guard: catch malformed JSONB before building the Claude prompt
+    if (!row.result || typeof row.result !== 'object' || !('extractedElements' in row.result)) {
+      console.error('[api/generate-content] Stored result failed structural validation for analysis:', analysisId);
+      return NextResponse.json(
+        { error: 'Analysis data is corrupted. Please re-run the analysis.', code: 'CORRUPT_RESULT' },
+        { status: 422 },
+      );
+    }
+
     const existingResult = row.result as FullAnalysisResult;
 
     // Quota check: free-tier users are capped at the same monthly limit as analyses.
