@@ -3,6 +3,7 @@ import type { AiRecommendations } from '../ai/types';
 import type { GoogleAnalyticsData } from '../google/types';
 import type { IndustryResult } from '../vertical/types';
 import type { CompetitorData } from '../competitor/types';
+import type { ContentGeneratorOutput } from '../content-generator/types';
 
 export type { AnalysisResult } from '../analyzer/types';
 export type { AiRecommendations } from '../ai/types';
@@ -23,5 +24,6 @@ export interface FullAnalysisResult {
   isJsRendered?: boolean;
   industryResult?: IndustryResult;
   competitorData?: CompetitorData;
+  generatedContent?: ContentGeneratorOutput;
   createdAt: string;
 }
