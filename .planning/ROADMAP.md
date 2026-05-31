@@ -114,7 +114,7 @@ Plans:
 - [x] 07-01-PLAN.md — DB migration (user_serp_settings), settings API route, settings UI panel
 - [x] 07-02-PLAN.md — competitor module (DataForSEO client, fetchCompetitorData, sanitized scraping)
 - [x] 07-03-PLAN.md — pipeline + AI integration (extend runAnalysis, buildCompetitorSection, callClaude)
-- [ ] 07-04-PLAN.md — UI (CompetitorPanel component, wire into analysis results page)
+- [x] 07-04-PLAN.md — UI (CompetitorPanel component, wire into analysis results page)
 
 ### Phase 8: AI Content Generator
 **Goal:** Users can generate production-ready content directly from the analysis results — optimized title, meta description, FAQ section (5–10 Q&As), and content section scaffolding — all industry-aware and pre-filled with the detected vertical's signals.
@@ -135,5 +135,5 @@ Plans:
 | ~~7. Billing~~ | Deferred to v2 | - |
 | **v2.0** | | |
 | 6. Vertical Intelligence | Planned | - |
-| 7. Competitor Context | Planned | - |
+| 7. Competitor Context | Complete | 2026-05-31 |
 | 8. AI Content Generator | Planned | - |
