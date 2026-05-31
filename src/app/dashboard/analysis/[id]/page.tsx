@@ -70,8 +70,6 @@ export default async function AnalysisResultPage({ params }: PageProps) {
 
   const previousScore = prev ? (prev.score as number) : undefined;
 
-  const hasSerp = !!process.env.SERP_API_KEY;
-
   const { extractedElements, recommendations } = result;
 
   const hostname = (() => {
@@ -332,16 +330,13 @@ export default async function AnalysisResultPage({ params }: PageProps) {
             )}
 
             {/* Competitor Landscape */}
-            {(result.competitorData?.competitors.length || !hasSerp) && (
+            {(result.competitorData?.competitors?.length ?? 0) > 0 && (
               <div>
                 <div className="flex items-center gap-2 mb-4">
                   <div className="text-[13px] font-semibold text-zinc-100">Competitor Landscape</div>
                   <div className="flex-1 h-px bg-white/[0.05]" />
                 </div>
-                <CompetitorPanel
-                  data={result.competitorData as CompetitorData | undefined}
-                  hasCredentials={hasSerp}
-                />
+                <CompetitorPanel data={result.competitorData as CompetitorData | undefined} />
               </div>
             )}
 

@@ -4,8 +4,7 @@ import { Globe2 } from 'lucide-react';
 import type { CompetitorData, CompetitorSnapshot } from '@/modules/competitor/types';
 
 interface Props {
-  data?: CompetitorData;       // undefined = DataForSEO not configured
-  hasCredentials: boolean;     // false = show CTA
+  data?: CompetitorData;
 }
 
 function truncateUrl(url: string, max: number): string {
@@ -83,31 +82,7 @@ function CompetitorCard({ competitor, index }: { competitor: CompetitorSnapshot;
   );
 }
 
-export function CompetitorPanel({ data, hasCredentials }: Props) {
-  // No credentials configured — show CTA
-  if (!data && !hasCredentials) {
-    return (
-      <div className="rounded-xl border border-white/[0.07] bg-zinc-900/50 overflow-hidden">
-        <div className="p-5 flex flex-col gap-3 items-center text-center">
-          <div className="h-8 w-8 rounded-lg bg-zinc-800 border border-white/[0.08] inline-flex items-center justify-center">
-            <Globe2 className="h-4 w-4 text-zinc-500" />
-          </div>
-          <div className="text-[13px] font-semibold text-zinc-300">Competitor SERP Analysis</div>
-          <p className="text-[12.5px] text-zinc-500 max-w-[340px]">
-            Connect a DataForSEO account to see which pages outrank yours and identify content gaps.
-          </p>
-          <a
-            href="/dashboard/settings"
-            className="inline-flex items-center h-8 px-4 rounded-lg border border-brand-500/30 bg-brand-500/10 hover:bg-brand-500/20 text-[12px] text-brand-300 transition"
-          >
-            Connect SERP API
-          </a>
-        </div>
-      </div>
-    );
-  }
-
-  // Credentials configured but no competitor data (or empty competitors) — render nothing
+export function CompetitorPanel({ data }: Props) {
   if (!data || data.competitors.length === 0) {
     return null;
   }
