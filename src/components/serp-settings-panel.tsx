@@ -5,12 +5,10 @@ import { ExternalLink, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface Props {
-  initialLogin: string | null;
   initialKey: string | null;
 }
 
-export function SerpSettingsPanel({ initialLogin, initialKey }: Props) {
-  const [login, setLogin] = useState(initialLogin ?? '');
+export function SerpSettingsPanel({ initialKey }: Props) {
   const [key, setKey] = useState(initialKey ?? '');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -24,8 +22,7 @@ export function SerpSettingsPanel({ initialLogin, initialKey }: Props) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          dataforseoLogin: login || null,
-          dataforseoKey: key || null,
+          serpapiKey: key || null,
         }),
       });
       if (!res.ok) throw new Error('Save failed');
@@ -52,7 +49,7 @@ export function SerpSettingsPanel({ initialLogin, initialKey }: Props) {
           </div>
           <div>
             <div className="text-[14px] font-semibold text-zinc-100">Competitor SERP API</div>
-            <div className="text-[12px] text-zinc-500">DataForSEO credentials for competitor discovery</div>
+            <div className="text-[12px] text-zinc-500">SerpAPI key for competitor discovery</div>
           </div>
         </div>
       </div>
@@ -61,35 +58,20 @@ export function SerpSettingsPanel({ initialLogin, initialKey }: Props) {
         <p className="text-[13.5px] text-zinc-400 leading-relaxed">
           Connect your{' '}
           <a
-            href="https://app.dataforseo.com/"
+            href="https://serpapi.com"
             target="_blank"
             rel="noopener noreferrer"
             className="text-brand-400 hover:text-brand-300 transition"
           >
-            DataForSEO
+            SerpAPI
           </a>{' '}
           account to enable competitor discovery. When set, ProSEOr will look up who ranks for your target keywords and surface competitive gaps in your analysis.
         </p>
 
-        {/* Login field */}
-        <div>
-          <label className="block text-[11.5px] uppercase tracking-wider text-zinc-500 mb-2">
-            DataForSEO login (email)
-          </label>
-          <input
-            type="text"
-            value={login}
-            onChange={(e) => setLogin(e.target.value)}
-            placeholder="you@example.com"
-            autoComplete="username"
-            className="w-full h-10 rounded-lg bg-zinc-900 border border-white/[0.08] px-3.5 text-[13px] text-zinc-200 placeholder:text-zinc-600 focus:outline-none focus:border-brand-500/50 transition"
-          />
-        </div>
-
         {/* Key field */}
         <div>
           <label className="block text-[11.5px] uppercase tracking-wider text-zinc-500 mb-2">
-            DataForSEO API key
+            SerpAPI Key
           </label>
           <input
             type="password"
@@ -102,12 +84,12 @@ export function SerpSettingsPanel({ initialLogin, initialKey }: Props) {
           <p className="mt-1.5 text-[11.5px] text-zinc-600">
             Find your API key in the{' '}
             <a
-              href="https://app.dataforseo.com/"
+              href="https://serpapi.com/manage-api-key"
               target="_blank"
               rel="noopener noreferrer"
               className="text-zinc-500 hover:text-zinc-400 transition"
             >
-              DataForSEO dashboard <ExternalLink className="inline h-2.5 w-2.5" />
+              SerpAPI dashboard <ExternalLink className="inline h-2.5 w-2.5" />
             </a>
           </p>
         </div>
@@ -129,7 +111,7 @@ export function SerpSettingsPanel({ initialLogin, initialKey }: Props) {
             )}
           >
             {saving ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : null}
-            {saved ? '✓ Saved' : 'Save credentials'}
+            {saved ? '✓ Saved' : 'Save key'}
           </button>
         </div>
       </div>
