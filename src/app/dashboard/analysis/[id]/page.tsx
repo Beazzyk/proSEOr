@@ -11,7 +11,9 @@ import { CopyPromptButton } from '@/components/copy-prompt-button';
 import { CopyWpGuideButton } from '@/components/copy-wp-guide-button';
 import { GoogleDataPanel } from '@/components/google-data-panel';
 import { KeywordProposals } from '@/components/keyword-proposals';
+import { CompetitorPanel } from '@/components/competitor-panel';
 import type { GoogleAnalyticsData } from '@/modules/google/types';
+import type { CompetitorData } from '@/modules/competitor/types';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -67,6 +69,16 @@ export default async function AnalysisResultPage({ params }: PageProps) {
     .maybeSingle();
 
   const previousScore = prev ? (prev.score as number) : undefined;
+
+  // Check if user has DataForSEO credentials configured (drives CTA vs empty in CompetitorPanel)
+  const { data: serpSettings } = await supabase
+    .from('user_serp_settings')
+    .select('dataforseo_login')
+    .eq('user_id', user.id)
+    .single();
+
+  const hasSerp = !!(serpSettings?.dataforseo_login);
+
   const { extractedElements, recommendations } = result;
 
   const hostname = (() => {
@@ -323,6 +335,20 @@ export default async function AnalysisResultPage({ params }: PageProps) {
                   <div className="flex-1 h-px bg-white/[0.05]" />
                 </div>
                 <KeywordProposals proposals={recommendations.keywordProposals} />
+              </div>
+            )}
+
+            {/* Competitor Landscape */}
+            {(result.competitorData?.competitors.length || !hasSerp) && (
+              <div>
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="text-[13px] font-semibold text-zinc-100">Competitor Landscape</div>
+                  <div className="flex-1 h-px bg-white/[0.05]" />
+                </div>
+                <CompetitorPanel
+                  data={result.competitorData as CompetitorData | undefined}
+                  hasCredentials={hasSerp}
+                />
               </div>
             )}
 
