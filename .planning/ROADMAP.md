@@ -25,7 +25,7 @@
 - [x] **Phase 7: Competitor Context** — Top 3 competitors from GSC/SERP API, title/H1/content gap analysis (completed 2026-05-31)
 - [x] **Phase 8: AI Content Generator** — Generate optimized title, meta, FAQ sections, content section scaffolding (completed 2026-06-01)
 - [x] **Phase 9: AI Action Plan + Keyword Priority** — Top 3 actionable recommendations with expected impact shown above all results; keyword proposals upgraded with H/M/L opportunity score (completed 2026-06-01)
-- [ ] **Phase 10: Competitor Deep Scrape** — Full body scrape of top 3 competitor pages; extract word count, FAQ presence, image alt count, H2 count; infrastructure for Phases 11 and 12
+- [x] **Phase 10: Competitor Intelligence Foundation** — Industry-aware SERP query selection, deterministic relevance scoring, SSRF-safe body metric scraping, and relevance badge UI (completed 2026-06-02)
 - [ ] **Phase 11: Why Competitors Outrank You** — Side-by-side comparison table (word count, FAQ, local keywords, schema, alt text) with AI-generated conclusion replacing raw Competitor Landscape
 - [ ] **Phase 12: Content Gap Analysis** — Claude compares competitor body topics vs user page; surfaces "Missing Topics" list with potential impact rating
 - [ ] **Phase 13: Industry Intelligence v2** — Expand vertical coverage (healthcare, legal, restaurant, saas); deepen playbooks with industry-specific benchmarks and ranking signals
