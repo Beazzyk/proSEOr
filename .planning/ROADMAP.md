@@ -141,11 +141,11 @@ Plans:
 - [x] 09-01-PLAN.md — action-plan module (types, priority.ts, callClaudeForActionPlan, buildActionPlanPrompt), wire into runAnalysis, unit tests
 - [x] 09-02-PLAN.md — ActionPlanPanel component + Priority badge in KeywordProposals + wire into results page
 
-### Phase 10: Competitor Deep Scrape
-**Goal:** The competitor module fetches full body content from top 3 ranking pages — word count, FAQ presence, image alt count, H2 count, local keyword density — creating the data layer that Phases 11 and 12 depend on.
-**Key outputs:** Extended CompetitorSnapshot with body metrics; scrape infrastructure reusable by Phases 11–12
+### Phase 10: Competitor Intelligence Foundation
+**Goal:** Fix the garbage-in problem: SERP queries are selected by industry intent (not blind GSC top query), each candidate competitor is scored for relevance (0–100, discard below 40), and only relevant competitors get deep-scraped for body metrics. The result is a clean, industry-aware competitor dataset that every downstream phase (11, 12) can trust.
+**Key outputs:** Industry-aware query selection, Competitor Relevance Score (0–100), extended CompetitorSnapshot with body metrics (word count, FAQ, image alt, H2, schema) — persisted in JSONB for Phases 11–12
 **Depends on:** Phase 9
-**Requirements:** COMP-01, COMP-02, COMP-03
+**Requirements:** COMP-01, COMP-02, COMP-03, COMP-07, COMP-08
 
 ### Phase 11: Why Competitors Outrank You
 **Goal:** Replace the raw Competitor Landscape table with an actionable comparison: a side-by-side metrics table (word count, FAQ, local keywords, schema, alt text) plus an AI-generated paragraph explaining what competitors do better and why it matters for rankings.
