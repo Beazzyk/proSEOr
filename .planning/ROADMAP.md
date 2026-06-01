@@ -24,7 +24,7 @@
 - [x] **Phase 6: Vertical Intelligence** — Industry detection, per-industry playbooks, local SEO enrichment, vertical-aware keyword recommendations (completed 2026-05-31)
 - [x] **Phase 7: Competitor Context** — Top 3 competitors from GSC/SERP API, title/H1/content gap analysis (completed 2026-05-31)
 - [x] **Phase 8: AI Content Generator** — Generate optimized title, meta, FAQ sections, content section scaffolding (completed 2026-06-01)
-- [ ] **Phase 9: AI Action Plan + Keyword Priority** — Top 3 actionable recommendations with expected impact shown above all results; keyword proposals upgraded with H/M/L opportunity score
+- [x] **Phase 9: AI Action Plan + Keyword Priority** — Top 3 actionable recommendations with expected impact shown above all results; keyword proposals upgraded with H/M/L opportunity score (completed 2026-06-01)
 - [ ] **Phase 10: Competitor Deep Scrape** — Full body scrape of top 3 competitor pages; extract word count, FAQ presence, image alt count, H2 count; infrastructure for Phases 11 and 12
 - [ ] **Phase 11: Why Competitors Outrank You** — Side-by-side comparison table (word count, FAQ, local keywords, schema, alt text) with AI-generated conclusion replacing raw Competitor Landscape
 - [ ] **Phase 12: Content Gap Analysis** — Claude compares competitor body topics vs user page; surfaces "Missing Topics" list with potential impact rating
@@ -138,8 +138,8 @@ Plans:
 **Requirements:** ACT-01, ACT-02, ACT-03, ACT-04
 **Plans:** 2 plans
 Plans:
-- [ ] 09-01-PLAN.md — action-plan module (types, priority.ts, callClaudeForActionPlan, buildActionPlanPrompt), wire into runAnalysis, unit tests
-- [ ] 09-02-PLAN.md — ActionPlanPanel component + Priority badge in KeywordProposals + wire into results page
+- [x] 09-01-PLAN.md — action-plan module (types, priority.ts, callClaudeForActionPlan, buildActionPlanPrompt), wire into runAnalysis, unit tests
+- [x] 09-02-PLAN.md — ActionPlanPanel component + Priority badge in KeywordProposals + wire into results page
 
 ### Phase 10: Competitor Deep Scrape
 **Goal:** The competitor module fetches full body content from top 3 ranking pages — word count, FAQ presence, image alt count, H2 count, local keyword density — creating the data layer that Phases 11 and 12 depend on.
@@ -182,7 +182,7 @@ Plans:
 | 6. Vertical Intelligence | Complete | 2026-05-31 |
 | 7. Competitor Context | Complete | 2026-05-31 |
 | 8. AI Content Generator | Complete | 2026-06-01 |
-| 9. AI Action Plan + Keyword Priority | Planned | - |
+| 9. AI Action Plan + Keyword Priority | Complete | 2026-06-01 |
 | 10. Competitor Deep Scrape | Planned | - |
 | 11. Why Competitors Outrank You | Planned | - |
 | 12. Content Gap Analysis | Planned | - |
