@@ -235,6 +235,7 @@ describe('buildContentPrompt', () => {
               metaDescription: 'Competitor meta',
               h1: 'Competitor H1',
               h2s: ['Unique Competitor H2 Heading One', 'Unique Competitor H2 Heading Two'],
+              relevanceScore: 85,
             },
           ],
         },
