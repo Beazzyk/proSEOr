@@ -21,9 +21,14 @@
 
 ## Phases — v2.0 (Planned)
 
-- [ ] **Phase 6: Vertical Intelligence** — Industry detection, per-industry playbooks, local SEO enrichment, vertical-aware keyword recommendations
-- [ ] **Phase 7: Competitor Context** — Top 3 competitors from GSC/SERP API, title/H1/content gap analysis
-- [ ] **Phase 8: AI Content Generator** — Generate optimized title, meta, FAQ sections, content section scaffolding
+- [x] **Phase 6: Vertical Intelligence** — Industry detection, per-industry playbooks, local SEO enrichment, vertical-aware keyword recommendations (completed 2026-05-31)
+- [x] **Phase 7: Competitor Context** — Top 3 competitors from GSC/SERP API, title/H1/content gap analysis (completed 2026-05-31)
+- [x] **Phase 8: AI Content Generator** — Generate optimized title, meta, FAQ sections, content section scaffolding (completed 2026-06-01)
+- [ ] **Phase 9: AI Action Plan + Keyword Priority** — Top 3 actionable recommendations with expected impact shown above all results; keyword proposals upgraded with H/M/L opportunity score
+- [ ] **Phase 10: Competitor Deep Scrape** — Full body scrape of top 3 competitor pages; extract word count, FAQ presence, image alt count, H2 count; infrastructure for Phases 11 and 12
+- [ ] **Phase 11: Why Competitors Outrank You** — Side-by-side comparison table (word count, FAQ, local keywords, schema, alt text) with AI-generated conclusion replacing raw Competitor Landscape
+- [ ] **Phase 12: Content Gap Analysis** — Claude compares competitor body topics vs user page; surfaces "Missing Topics" list with potential impact rating
+- [ ] **Phase 13: Industry Intelligence v2** — Expand vertical coverage (healthcare, legal, restaurant, saas); deepen playbooks with industry-specific benchmarks and ranking signals
 
 ---
 
@@ -123,8 +128,38 @@ Plans:
 **Requirements:** GEN-01, GEN-02, GEN-03, GEN-04, GEN-05, GEN-06, GEN-07
 **Plans:** 2 plans
 Plans:
-- [ ] 08-01-PLAN.md — content-generator module (types, callClaudeForContent, buildContentPrompt), API route POST /api/generate-content, unit tests
-- [ ] 08-02-PLAN.md — ContentGeneratorPanel component + wire into analysis results page
+- [x] 08-01-PLAN.md — content-generator module (types, callClaudeForContent, buildContentPrompt), API route POST /api/generate-content, unit tests
+- [x] 08-02-PLAN.md — ContentGeneratorPanel component + wire into analysis results page
+
+### Phase 9: AI Action Plan + Keyword Priority
+**Goal:** Every analysis opens with a "Top 3 Actions" card showing the highest-impact SEO changes the user can make, each with expected impact (High/Medium/Low) and a one-sentence rationale. Keyword Opportunities gain a computed Priority column so users know what to act on first.
+**Key outputs:** AI Action Plan card (Top 3 with impact + rationale), Keyword Priority score (H/M/L from GSC impressions × position × difficulty)
+**Depends on:** Phase 8
+**Requirements:** ACT-01, ACT-02, ACT-03, ACT-04
+
+### Phase 10: Competitor Deep Scrape
+**Goal:** The competitor module fetches full body content from top 3 ranking pages — word count, FAQ presence, image alt count, H2 count, local keyword density — creating the data layer that Phases 11 and 12 depend on.
+**Key outputs:** Extended CompetitorSnapshot with body metrics; scrape infrastructure reusable by Phases 11–12
+**Depends on:** Phase 9
+**Requirements:** COMP-01, COMP-02, COMP-03
+
+### Phase 11: Why Competitors Outrank You
+**Goal:** Replace the raw Competitor Landscape table with an actionable comparison: a side-by-side metrics table (word count, FAQ, local keywords, schema, alt text) plus an AI-generated paragraph explaining what competitors do better and why it matters for rankings.
+**Key outputs:** Competitor metrics table, AI conclusion paragraph, replaces current CompetitorPanel raw data view
+**Depends on:** Phase 10
+**Requirements:** COMP-04, COMP-05, COMP-06
+
+### Phase 12: Content Gap Analysis
+**Goal:** Claude compares the topics covered by top 3 competitor pages against the user's page and surfaces a "Missing Topics" list — specific subjects competitors mention that the user's page does not, each with an estimated SEO impact.
+**Key outputs:** Missing Topics list with impact rating, displayed as a new panel below Why Competitors Outrank You
+**Depends on:** Phase 10
+**Requirements:** GAP-01, GAP-02, GAP-03
+
+### Phase 13: Industry Intelligence v2
+**Goal:** Expand vertical coverage beyond the 4 existing industries (real_estate, hospitality, local_service, ecommerce) to include healthcare, legal, restaurant, and saas. Deepen playbooks with industry-specific ranking benchmarks, required content elements, and local SEO signals unique to each vertical.
+**Key outputs:** 4 new industry playbooks, expanded entity extraction, industry-specific benchmark data in AI Action Plan
+**Depends on:** Phase 9
+**Requirements:** VERT-11, VERT-12, VERT-13, VERT-14
 
 ---
 
@@ -137,9 +172,14 @@ Plans:
 | 3. AI Engine & Analysis Orchestrator | Complete | 2026-04-22 |
 | 4. User Dashboard & Results UI | Complete | 2026-04-22 |
 | 5. Google Search Console + GA4 Integration | Complete | 2026-05-30 |
-| ~~6. Rate Limiting & Hardening~~ | Deferred to v2 | - |
-| ~~7. Billing~~ | Deferred to v2 | - |
+| ~~6. Rate Limiting & Hardening~~ | Deferred | - |
+| ~~7. Billing~~ | Deferred | - |
 | **v2.0** | | |
-| 6. Vertical Intelligence | Planned | - |
+| 6. Vertical Intelligence | Complete | 2026-05-31 |
 | 7. Competitor Context | Complete | 2026-05-31 |
-| 8. AI Content Generator | Planned | - |
+| 8. AI Content Generator | Complete | 2026-06-01 |
+| 9. AI Action Plan + Keyword Priority | Planned | - |
+| 10. Competitor Deep Scrape | Planned | - |
+| 11. Why Competitors Outrank You | Planned | - |
+| 12. Content Gap Analysis | Planned | - |
+| 13. Industry Intelligence v2 | Planned | - |
