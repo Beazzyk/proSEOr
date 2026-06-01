@@ -111,13 +111,17 @@ describe('buildSerpQueries', () => {
 // ── scoreCompetitorRelevance ──────────────────────────────────────────────────
 
 describe('scoreCompetitorRelevance', () => {
-  it('scores booking.com for hospitality >= 90', () => {
+  it('scores booking.com for hospitality below direct-competitor sites', () => {
+    // OTA aggregators intentionally score lower (urlScore=20) so direct-competitor
+    // apartment websites (urlScore=60) rank above them — aggregators are not direct competitors.
     const score = scoreCompetitorRelevance(
       'https://www.booking.com/hotel/pl/apartament-test.pl.html',
       'Apartament Test | Booking.com',
       'hospitality',
     );
-    expect(score).toBeGreaterThanOrEqual(90);
+    // Max OTA score: 20 (url) + 30 (title keyword match) + 10 (non-PDF) = 60
+    expect(score).toBeLessThan(70);
+    expect(score).toBeGreaterThanOrEqual(40); // still passes relevance threshold
   });
 
   it('scores lubimyczytac.pl for hospitality < 40', () => {
