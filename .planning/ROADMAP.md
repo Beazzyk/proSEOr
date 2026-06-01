@@ -156,6 +156,10 @@ Plans:
 **Key outputs:** Competitor metrics table, AI conclusion paragraph, replaces current CompetitorPanel raw data view
 **Depends on:** Phase 10
 **Requirements:** COMP-04, COMP-05, COMP-06
+**Plans:** 2 plans
+Plans:
+- [ ] 11-01-PLAN.md — comparison-insight module (types, computeCompetitorComparison, callClaudeForComparison), wire Step 4c into runAnalysis, unit tests
+- [ ] 11-02-PLAN.md — WhyCompetitorsPanel component, replace CompetitorPanel in results page
 
 ### Phase 12: Content Gap Analysis
 **Goal:** Claude compares the topics covered by top 3 competitor pages against the user's page and surfaces a "Missing Topics" list — specific subjects competitors mention that the user's page does not, each with an estimated SEO impact.
