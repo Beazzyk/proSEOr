@@ -136,6 +136,10 @@ Plans:
 **Key outputs:** AI Action Plan card (Top 3 with impact + rationale), Keyword Priority score (H/M/L from GSC impressions × position × difficulty)
 **Depends on:** Phase 8
 **Requirements:** ACT-01, ACT-02, ACT-03, ACT-04
+**Plans:** 2 plans
+Plans:
+- [ ] 09-01-PLAN.md — action-plan module (types, priority.ts, callClaudeForActionPlan, buildActionPlanPrompt), wire into runAnalysis, unit tests
+- [ ] 09-02-PLAN.md — ActionPlanPanel component + Priority badge in KeywordProposals + wire into results page
 
 ### Phase 10: Competitor Deep Scrape
 **Goal:** The competitor module fetches full body content from top 3 ranking pages — word count, FAQ presence, image alt count, H2 count, local keyword density — creating the data layer that Phases 11 and 12 depend on.
