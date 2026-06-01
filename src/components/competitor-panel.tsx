@@ -27,6 +27,21 @@ function Field({ label, value }: { label: string; value: string }) {
   );
 }
 
+function RelevanceBadge({ score }: { score: number | undefined }) {
+  if (score == null) return null;
+  const colorClass =
+    score >= 70
+      ? 'bg-emerald-500/15 border-emerald-500/20 text-emerald-300'
+      : score >= 40
+        ? 'bg-amber-500/15 border-amber-500/20 text-amber-300'
+        : 'bg-red-500/15 border-red-500/20 text-red-300';
+  return (
+    <span className={`ml-2 px-1.5 py-0.5 rounded text-[10px] font-medium border ${colorClass}`}>
+      {score}% match
+    </span>
+  );
+}
+
 function CompetitorCard({ competitor, index }: { competitor: CompetitorSnapshot; index: number }) {
   const metaDisplay =
     competitor.metaDescription.length > 120
@@ -43,6 +58,7 @@ function CompetitorCard({ competitor, index }: { competitor: CompetitorSnapshot;
         <div className="text-[12px] font-semibold text-zinc-300 uppercase tracking-[0.12em]">
           Competitor {index + 1}
         </div>
+        <RelevanceBadge score={competitor.relevanceScore} />
         <a
           href={competitor.url}
           target="_blank"
