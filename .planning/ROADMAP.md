@@ -146,6 +146,10 @@ Plans:
 **Key outputs:** Industry-aware query selection, Competitor Relevance Score (0–100), extended CompetitorSnapshot with body metrics (word count, FAQ, image alt, H2, schema) — persisted in JSONB for Phases 11–12
 **Depends on:** Phase 9
 **Requirements:** COMP-01, COMP-02, COMP-03, COMP-07, COMP-08
+**Plans:** 2 plans
+Plans:
+- [ ] 10-01-PLAN.md — types extension, competitor module (buildSerpQueries, scoreCompetitorRelevance, scrapeBodyMetrics, isSafeCompetitorUrl), unit tests
+- [ ] 10-02-PLAN.md — wire industryResult into runAnalysis, relevanceScore badge in CompetitorPanel
 
 ### Phase 11: Why Competitors Outrank You
 **Goal:** Replace the raw Competitor Landscape table with an actionable comparison: a side-by-side metrics table (word count, FAQ, local keywords, schema, alt text) plus an AI-generated paragraph explaining what competitors do better and why it matters for rankings.
