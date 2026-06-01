@@ -97,7 +97,7 @@ export async function runAnalysis(url: string, userId: string, targetKeyword?: s
       ?? analysis.inferredKeyword;
 
     if (serpQuery) {
-      competitorData = await fetchCompetitorData(serpQuery, userId);
+      competitorData = await fetchCompetitorData(serpQuery, userId, industryResult);
     }
   } catch (err) {
     console.error('[analysis] Competitor data fetch failed:', err instanceof Error ? err.message : err);
