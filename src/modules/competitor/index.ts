@@ -41,7 +41,8 @@ const INDUSTRY_SERP_TEMPLATES: Partial<Record<Industry, string[]>> = {
   ],
   local_service: [
     '{service_type} {location}',
-    '{service_name} {location}',
+    // '{service_name} {location}' — omitted until LocalServiceEntities exposes a distinct
+    // serviceName field; using serviceType as fallback produces duplicate queries.
   ],
   ecommerce: [
     '{product}',
@@ -127,12 +128,17 @@ export function buildSerpQueries(
 export function isSafeCompetitorUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
+    // Protocol allowlist — fail fast before any IP checks
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+
     const host = parsed.hostname.toLowerCase();
     if (
+      host === '' ||             // empty hostname (e.g. file:///etc/hosts parses to hostname='')
       host === 'localhost' ||
       host === '127.0.0.1' ||
       host === '::1' ||
       host === '[::1]' ||
+      host === '0.0.0.0' ||     // non-routable meta-address; maps to loopback on some systems
       host.startsWith('192.168.') ||
       host.startsWith('10.') ||
       host.startsWith('172.16.') ||
@@ -154,7 +160,7 @@ export function isSafeCompetitorUrl(url: string): boolean {
     ) {
       return false;
     }
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    return true;
   } catch {
     return false;
   }
@@ -199,13 +205,15 @@ export function scoreCompetitorRelevance(url: string, title: string, industry: I
 
     if (industry === 'hospitality') {
       if (OTA_DOMAINS_HOSPITALITY.some(d => lowerUrl.includes(d))) {
-        urlScore = 60;
+        // OTA aggregators (booking.com, airbnb, etc.) score lower so direct-competitor
+        // apartment websites rank above them — aggregators are not direct competitors.
+        urlScore = 20;
       } else if (ACCOMMODATION_KEYWORDS.some(k => {
         try { return new URL(url).hostname.toLowerCase().includes(k) || new URL(url).pathname.split('/')[1]?.toLowerCase().includes(k); } catch { return false; }
       })) {
-        urlScore = 40;
+        urlScore = 60;
       } else {
-        urlScore = 20;
+        urlScore = 40;
       }
     } else if (industry === 'real_estate') {
       if (RE_PORTAL_DOMAINS.some(d => lowerUrl.includes(d))) {
@@ -258,8 +266,8 @@ export function scoreCompetitorRelevance(url: string, title: string, industry: I
 const FAQ_PATTERNS = [
   /faq/i,
   /często zadawan/i,
-  /\bQ:/,
-  /\bA:/,
+  /(?:^|\n)\s*Q:/m,   // Q: at line start — avoids false positives like "...Q: suffix"
+  /(?:^|\n)\s*A:/m,   // A: at line start — avoids false positives like "Plan A: ..."
   /pytania i odpowiedzi/i,
   /najczęściej zadawan/i,
 ];
@@ -396,6 +404,8 @@ export async function fetchCompetitorData(
         wordCount: scraped.wordCount,
         hasFaq: detectFaq(scraped.h2s, scraped.h3s, scraped.bodyText),
         schemaMarkupPresent: scraped.structuredDataTypes.length > 0,
+        // missingAlt (no attr) and emptyAlt (attr="") are mutually exclusive per ImageStats
+        // contract — subtracting both gives images that have a non-empty alt text string.
         imageAltCount: Math.max(0, scraped.images.total - scraped.images.missingAlt - scraped.images.emptyAlt),
         h2Count: scraped.h2s.length,
         localKeywordDensity: computeLocalKeywordDensity(scraped.bodyText, location, scraped.wordCount),
