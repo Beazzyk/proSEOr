@@ -13,9 +13,11 @@ import { GoogleDataPanel } from '@/components/google-data-panel';
 import { KeywordProposals } from '@/components/keyword-proposals';
 import { CompetitorPanel } from '@/components/competitor-panel';
 import { ContentGeneratorPanel } from '@/components/content-generator-panel';
+import { ActionPlanPanel } from '@/components/action-plan-panel';
 import type { GoogleAnalyticsData } from '@/modules/google/types';
 import type { CompetitorData } from '@/modules/competitor/types';
 import type { ContentGeneratorOutput } from '@/modules/content-generator/types';
+import type { ActionPlan } from '@/modules/action-plan/types';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -249,6 +251,11 @@ export default async function AnalysisResultPage({ params }: PageProps) {
 
           {/* Right column */}
           <div className="col-span-12 lg:col-span-8 flex flex-col gap-8">
+
+            {/* Action Plan — must be FIRST element in right column (ACT-01: above score and all other sections) */}
+            {result.actionPlan && (
+              <ActionPlanPanel actions={(result.actionPlan as ActionPlan).actions} />
+            )}
 
             {/* Claude's take */}
             {result.aiStatus === 'failed' ? (

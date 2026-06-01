@@ -25,6 +25,12 @@ const SOURCE_CONFIG = {
   inferred:         { label: 'AI', color: 'text-zinc-400 bg-zinc-500/10 border-zinc-500/20' },
 } as const;
 
+const PRIORITY_CONFIG = {
+  High:   { label: 'High Priority', color: 'text-brand-300 bg-brand-500/10 border-brand-500/20' },
+  Medium: { label: 'Med Priority',  color: 'text-amber-300 bg-amber-500/10 border-amber-500/20' },
+  Low:    { label: 'Low Priority',  color: 'text-zinc-400 bg-zinc-500/10 border-zinc-500/20' },
+} as const;
+
 export function KeywordProposals({ proposals }: Props) {
   if (!proposals || proposals.length === 0) return null;
 
@@ -52,6 +58,16 @@ export function KeywordProposals({ proposals }: Props) {
                   {p.confidence !== undefined && (
                     <span className="ml-1 opacity-70">{p.confidence}</span>
                   )}
+                </span>
+              )}
+              {p.priority && PRIORITY_CONFIG[p.priority] && (
+                <span
+                  className={cn(
+                    'inline-flex items-center h-[18px] px-1.5 rounded border text-[10px] font-medium',
+                    PRIORITY_CONFIG[p.priority].color,
+                  )}
+                >
+                  {PRIORITY_CONFIG[p.priority].label}
                 </span>
               )}
               <span className={cn('text-[11px] font-medium ml-auto', DIFFICULTY_CONFIG[p.difficulty].color)}>
