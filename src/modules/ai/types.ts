@@ -11,7 +11,7 @@ const makeRewriteField = (maxText: number) =>
     z.object({ text: z.string().min(1).max(maxText), reasoning: z.string() }),
   );
 
-const KeywordProposalSchema = z.object({
+export const KeywordProposalSchema = z.object({
   keyword: z.string().min(1).max(100),
   rationale: z.string().min(1),
   intent: z.enum(['informational', 'transactional', 'navigational']),

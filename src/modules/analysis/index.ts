@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/server';
 import { getValidAccessToken, fetchGscData, fetchGa4Data } from '../google/index';
 import { detectIndustry } from '../vertical/index';
 import { fetchCompetitorData } from '../competitor/index';
+import { computeKeywordPriorities, callClaudeForActionPlan } from '../action-plan/index';
+import type { ActionPlan } from '../action-plan/types';
 import type { FullAnalysisResult } from './types';
 import type { AiRecommendations } from '../ai/types';
 import type { GoogleAnalyticsData } from '../google/types';
@@ -114,6 +116,36 @@ export async function runAnalysis(url: string, userId: string, targetKeyword?: s
     console.error('[analysis] Claude call failed:', aiError);
   }
 
+  // Step 4a: Compute keyword priorities (pure computation — always succeeds, no I/O)
+  const enrichedKeywordProposals = computeKeywordPriorities(
+    recommendations.keywordProposals,
+    googleData?.gsc ?? null,
+  );
+
+  // Step 4b: Call Claude for AI Action Plan (non-fatal — failure must not break analysis)
+  let actionPlan: ActionPlan | undefined;
+  try {
+    actionPlan = await callClaudeForActionPlan({
+      url,
+      score: analysis.score,
+      categoryScores: analysis.categoryScores,
+      issues: analysis.issues,
+      inferredKeyword: analysis.inferredKeyword,
+      relatedKeywords: analysis.relatedKeywords,
+      extractedElements: analysis.extractedElements,
+      recommendations: { ...recommendations, keywordProposals: enrichedKeywordProposals },
+      aiStatus,
+      ...(googleData ? { googleData } : {}),
+      ...(industryResult ? { industryResult } : {}),
+      ...(competitorData ? { competitorData } : {}),
+      // analysisId and createdAt not available yet — use temporary values; the real ones are on the DB row
+      analysisId: '',
+      createdAt: new Date().toISOString(),
+    });
+  } catch (err) {
+    console.error('[analysis] Action plan call failed:', err instanceof Error ? err.message : err);
+  }
+
   // Step 5: Persist to database
   const supabase = await createClient();
   const resultPayload = {
@@ -124,13 +156,14 @@ export async function runAnalysis(url: string, userId: string, targetKeyword?: s
     inferredKeyword: analysis.inferredKeyword,
     relatedKeywords: analysis.relatedKeywords,
     extractedElements: analysis.extractedElements,
-    recommendations,
+    recommendations: { ...recommendations, keywordProposals: enrichedKeywordProposals },
     aiStatus,
     ...(aiError ? { aiError } : {}),
     ...(googleData ? { googleData } : {}),
     ...(scraped.isLikelyJsRendered ? { isJsRendered: true } : {}),
     ...(industryResult ? { industryResult } : {}),
     ...(competitorData ? { competitorData } : {}),
+    ...(actionPlan ? { actionPlan } : {}),
   };
 
   const { data, error } = await supabase
