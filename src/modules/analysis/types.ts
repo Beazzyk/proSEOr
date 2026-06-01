@@ -4,6 +4,7 @@ import type { GoogleAnalyticsData } from '../google/types';
 import type { IndustryResult } from '../vertical/types';
 import type { CompetitorData } from '../competitor/types';
 import type { ContentGeneratorOutput } from '../content-generator/types';
+import type { ActionPlan } from '../action-plan/types';
 
 export type { AnalysisResult } from '../analyzer/types';
 export type { AiRecommendations } from '../ai/types';
@@ -25,5 +26,6 @@ export interface FullAnalysisResult {
   industryResult?: IndustryResult;
   competitorData?: CompetitorData;
   generatedContent?: ContentGeneratorOutput;
+  actionPlan?: ActionPlan;
   createdAt: string;
 }

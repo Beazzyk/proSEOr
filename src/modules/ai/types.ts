@@ -11,7 +11,7 @@ const makeRewriteField = (maxText: number) =>
     z.object({ text: z.string().min(1).max(maxText), reasoning: z.string() }),
   );
 
-const KeywordProposalSchema = z.object({
+export const KeywordProposalSchema = z.object({
   keyword: z.string().min(1).max(100),
   rationale: z.string().min(1),
   intent: z.enum(['informational', 'transactional', 'navigational']),
@@ -20,6 +20,8 @@ const KeywordProposalSchema = z.object({
   source: z.enum(['gsc_direct', 'gsc_semantic', 'industry_pattern', 'inferred']).default('inferred'),
   /** Confidence score 0–100 (NOT 0–1). */
   confidence: z.number().min(0).max(100).default(50),
+  /** Computed priority: High/Medium/Low from GSC impressions × position × difficulty formula */
+  priority: z.enum(['High', 'Medium', 'Low']).optional(),
 });
 
 export type KeywordProposal = z.infer<typeof KeywordProposalSchema>;
