@@ -4,8 +4,8 @@ export const FinancePlaybook: IndustryPlaybook = {
   industry: 'finance',
   subtypes: ['credit_advisor', 'accounting', 'tax_advisor', 'insurance'],
   signals: {
-    required: ['city', 'serviceType', 'licenseNumber'],
-    optional: ['district'],
+    required: ['city', 'serviceType'],
+    optional: ['district', 'licenseNumber'],
   },
   keywordPatterns: [
     '{serviceType} {city}',
