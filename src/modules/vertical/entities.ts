@@ -110,14 +110,15 @@ function extractRealEstateEntities(text: string, url: string): RealEstateEntitie
 
   // Try URL for city/district if not found in text
   if (!result.city) {
-    const urlDecoded = decodeURIComponent(url).toLowerCase();
-    const cityFromUrl = extractCityFromText(url);
+    const urlDecoded = decodeURIComponent(url);
+    const cityFromUrl = extractCityFromText(urlDecoded);
     if (cityFromUrl) result.city = cityFromUrl;
     else {
       // Try case-insensitive match against decoded url
-      for (const city of KNOWN_CITIES) {
-        if (urlDecoded.includes(city.toLowerCase())) {
-          result.city = city;
+      const urlDecodedLower = urlDecoded.toLowerCase();
+      for (const knownCity of KNOWN_CITIES) {
+        if (urlDecodedLower.includes(knownCity.toLowerCase())) {
+          result.city = knownCity;
           break;
         }
       }
