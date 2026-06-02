@@ -3,10 +3,12 @@ export type Industry =
   | 'hospitality'
   | 'local_service'
   | 'ecommerce'
-  | 'healthcare' // stub — no playbook in Phase 6
-  | 'education' // stub — no playbook in Phase 6
-  | 'saas' // stub — no playbook in Phase 6
-  | 'finance' // stub — no playbook in Phase 6
+  | 'healthcare'
+  | 'legal_service'
+  | 'restaurant'
+  | 'saas'
+  | 'education' // stub — no playbook in Phase 13
+  | 'finance' // stub — no playbook in Phase 13
   | 'unknown';
 
 export type KeywordSource = 'gsc_direct' | 'gsc_semantic' | 'industry_pattern' | 'inferred';
@@ -44,11 +46,48 @@ export interface EcommerceEntities {
   sku?: string;
 }
 
+export interface HealthcareEntities {
+  city?: string;
+  district?: string;
+  specialization?: string;
+  doctorName?: string;
+  clinicName?: string;
+  certifications?: string[];
+}
+
+export interface LegalServiceEntities {
+  city?: string;
+  district?: string;
+  practiceArea?: string;
+  firmName?: string;
+  attorneyName?: string;
+}
+
+export interface RestaurantEntities {
+  city?: string;
+  district?: string;
+  cuisineType?: string;
+  restaurantName?: string;
+  priceRange?: string;
+  openingHours?: string;
+}
+
+export interface SaasEntities {
+  productName?: string;
+  pricingModel?: string;
+  integrationCount?: number;
+  targetAudience?: string;
+}
+
 export type VerticalEntities =
   | RealEstateEntities
   | HospitalityEntities
   | LocalServiceEntities
   | EcommerceEntities
+  | HealthcareEntities
+  | LegalServiceEntities
+  | RestaurantEntities
+  | SaasEntities
   | Record<string, never>;
 
 export interface IndustryResult {
@@ -75,4 +114,10 @@ export interface IndustryPlaybook {
   localSeoRequired: boolean;
   contentSections: string[];
   faqTemplates: string[];
+  benchmarks?: {
+    avgWordCount: number;
+    avgFaqCount: number;
+    avgH2Count: number;
+    localSeoRequired: string | false; // 'district + city' | 'city only' | false
+  };
 }

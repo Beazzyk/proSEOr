@@ -2,7 +2,7 @@ import type { IndustryPlaybook } from '../types';
 
 export const LocalServicePlaybook: IndustryPlaybook = {
   industry: 'local_service',
-  subtypes: ['restaurant', 'dental', 'legal', 'salon', 'medical', 'auto_repair', 'plumbing', 'cleaning'],
+  subtypes: ['dental', 'salon', 'medical', 'auto_repair', 'plumbing', 'cleaning'],
   signals: {
     required: ['serviceType', 'city'],
     optional: ['district', 'specializations'],
