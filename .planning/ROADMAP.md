@@ -26,7 +26,7 @@
 - [x] **Phase 8: AI Content Generator** — Generate optimized title, meta, FAQ sections, content section scaffolding (completed 2026-06-01)
 - [x] **Phase 9: AI Action Plan + Keyword Priority** — Top 3 actionable recommendations with expected impact shown above all results; keyword proposals upgraded with H/M/L opportunity score (completed 2026-06-01)
 - [x] **Phase 10: Competitor Intelligence Foundation** — Industry-aware SERP query selection, deterministic relevance scoring, SSRF-safe body metric scraping, and relevance badge UI (completed 2026-06-02)
-- [ ] **Phase 11: Why Competitors Outrank You** — Side-by-side comparison table (word count, FAQ, local keywords, schema, alt text) with AI-generated conclusion replacing raw Competitor Landscape
+- [x] **Phase 11: Why Competitors Outrank You** — Side-by-side comparison table (word count, FAQ, local keywords, schema, alt text) with AI-generated conclusion replacing raw Competitor Landscape (completed 2026-06-02)
 - [ ] **Phase 12: Content Gap Analysis** — Claude compares competitor body topics vs user page; surfaces "Missing Topics" list with potential impact rating
 - [ ] **Phase 13: Industry Intelligence v2** — Expand vertical coverage (healthcare, legal, restaurant, saas); deepen playbooks with industry-specific benchmarks and ranking signals
 
@@ -158,8 +158,8 @@ Plans:
 **Requirements:** COMP-04, COMP-05, COMP-06
 **Plans:** 2 plans
 Plans:
-- [ ] 11-01-PLAN.md — comparison-insight module (types, computeCompetitorComparison, callClaudeForComparison), wire Step 4c into runAnalysis, unit tests
-- [ ] 11-02-PLAN.md — WhyCompetitorsPanel component, replace CompetitorPanel in results page
+- [x] 11-01-PLAN.md — comparison-insight module (types, computeCompetitorComparison, callClaudeForComparison), wire Step 4c into runAnalysis, unit tests
+- [x] 11-02-PLAN.md — WhyCompetitorsPanel component, replace CompetitorPanel in results page
 
 ### Phase 12: Content Gap Analysis
 **Goal:** Claude compares the topics covered by top 3 competitor pages against the user's page and surfaces a "Missing Topics" list — specific subjects competitors mention that the user's page does not, each with an estimated SEO impact.
@@ -192,6 +192,6 @@ Plans:
 | 8. AI Content Generator | Complete | 2026-06-01 |
 | 9. AI Action Plan + Keyword Priority | Complete | 2026-06-01 |
 | 10. Competitor Deep Scrape | Planned | - |
-| 11. Why Competitors Outrank You | Planned | - |
+| 11. Why Competitors Outrank You | Complete | 2026-06-02 |
 | 12. Content Gap Analysis | Planned | - |
 | 13. Industry Intelligence v2 | Planned | - |

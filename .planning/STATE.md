@@ -77,6 +77,8 @@ Plan: 1 of 7
 | Cheerio + native fetch for scraping | Only viable on Vercel serverless — no browser binary; Playwright/Puppeteer exceed 250MB limit | Confirmed (from research) |
 | buildComparisonPrompt sends only numbers/booleans to Claude | No scraped text in comparison prompt — security enforced by data type, not XML fence (T-11-01) | Confirmed (Phase 11 Plan 01) |
 | Step 4c logs err.name not err.message | Captures 'TimeoutError' string for timeout identification; consistent with PATTERNS.md non-fatal pattern | Confirmed (Phase 11 Plan 01) |
+| WhyCompetitorsPanel is a Server Component | Data arrives as props from server-rendered results page; no client-side state needed; no 'use client' required | Confirmed (Phase 11 Plan 02) |
+| hasAnyMetric guard on rows.some(r => r.avgCompetitor !== null) | Rows can exist from computeCompetitorComparison but all avgCompetitor values may be null if all competitors failed scraping | Confirmed (Phase 11 Plan 02) |
 
 ---
 
@@ -105,8 +107,8 @@ Plan: 1 of 7
 
 ## Session Continuity
 
-**Last session:** 2026-06-02 — Executed Phase 11 Plan 01: comparison-insight module (types + index) with avgDefined/majorityDefined averaging helpers, forced tool_use Claude call, and Step 4c wired into runAnalysis. 3 commits (RED/GREEN/feat). All 153 unit tests pass.
-**Next action:** /gsd-execute-phase 11 (Plan 02: WhyCompetitorsPanel component)
+**Last session:** 2026-06-02 — Executed Phase 11 Plan 02: WhyCompetitorsPanel Server Component (metrics table + StatusBadge + AI paragraph) and swapped CompetitorPanel → WhyCompetitorsPanel in results page. 2 commits. TypeScript clean, 153 tests pass.
+**Next action:** Phase 11 complete — begin Phase 12: Content Gap Analysis
 
 ---
 
