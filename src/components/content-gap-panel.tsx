@@ -28,7 +28,7 @@ function ImpactBadge({ impact }: { impact: 'High' | 'Medium' | 'Low' }) {
 }
 
 export function ContentGapPanel({ contentGapAnalysis }: Props) {
-  if (!contentGapAnalysis || contentGapAnalysis.topics.length === 0) return null;
+  if (contentGapAnalysis.topics.length === 0) return null;
 
   const { topics } = contentGapAnalysis;
   const topicCount = topics.length;
