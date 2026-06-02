@@ -75,6 +75,8 @@ Plan: 1 of 7
 | Claude called via forced tool_use | Deterministic JSON output; schema-breaking injections caught at Zod boundary | Confirmed (from research) |
 | Upstash Redis for rate limiting | Serverless-native; HTTP-based; replaces Vercel KV (deprecated Dec 2024) | Confirmed (from research) |
 | Cheerio + native fetch for scraping | Only viable on Vercel serverless — no browser binary; Playwright/Puppeteer exceed 250MB limit | Confirmed (from research) |
+| buildComparisonPrompt sends only numbers/booleans to Claude | No scraped text in comparison prompt — security enforced by data type, not XML fence (T-11-01) | Confirmed (Phase 11 Plan 01) |
+| Step 4c logs err.name not err.message | Captures 'TimeoutError' string for timeout identification; consistent with PATTERNS.md non-fatal pattern | Confirmed (Phase 11 Plan 01) |
 
 ---
 
@@ -103,8 +105,8 @@ Plan: 1 of 7
 
 ## Session Continuity
 
-**Last session:** 2026-06-02 — Completed Phase 10: Competitor Intelligence Foundation — industry-aware SERP queries, relevance scoring (booking.com ≥90, lubimyczytac.pl <40), SSRF guard, body metric scraping, RelevanceBadge UI, 32 unit tests
-**Next action:** Phase 10 complete. Next: Phase 11 (Why Competitors Outrank You — side-by-side comparison table) or /gsd-code-review-fix 10 to address CR-01 (0.0.0.0 SSRF gap).
+**Last session:** 2026-06-02 — Executed Phase 11 Plan 01: comparison-insight module (types + index) with avgDefined/majorityDefined averaging helpers, forced tool_use Claude call, and Step 4c wired into runAnalysis. 3 commits (RED/GREEN/feat). All 153 unit tests pass.
+**Next action:** /gsd-execute-phase 11 (Plan 02: WhyCompetitorsPanel component)
 
 ---
 
