@@ -166,6 +166,10 @@ Plans:
 **Key outputs:** Missing Topics list with impact rating, displayed as a new panel below Why Competitors Outrank You
 **Depends on:** Phase 10
 **Requirements:** GAP-01, GAP-02, GAP-03
+**Plans:** 2 plans
+Plans:
+- [ ] 12-01-PLAN.md — content-gap module (types, callClaudeForGapAnalysis, buildGapPrompt), bodySnippet capture in competitor module, Step 4d pipeline wiring, unit tests
+- [ ] 12-02-PLAN.md — ContentGapPanel Server Component + wire into analysis results page below WhyCompetitorsPanel
 
 ### Phase 13: Industry Intelligence v2
 **Goal:** Expand vertical coverage beyond the 4 existing industries (real_estate, hospitality, local_service, ecommerce) to include healthcare, legal, restaurant, and saas. Deepen playbooks with industry-specific ranking benchmarks, required content elements, and local SEO signals unique to each vertical.
