@@ -11,13 +11,14 @@ import { CopyPromptButton } from '@/components/copy-prompt-button';
 import { CopyWpGuideButton } from '@/components/copy-wp-guide-button';
 import { GoogleDataPanel } from '@/components/google-data-panel';
 import { KeywordProposals } from '@/components/keyword-proposals';
-import { CompetitorPanel } from '@/components/competitor-panel';
+import { WhyCompetitorsPanel } from '@/components/why-competitors-panel';
 import { ContentGeneratorPanel } from '@/components/content-generator-panel';
 import { ActionPlanPanel } from '@/components/action-plan-panel';
 import type { GoogleAnalyticsData } from '@/modules/google/types';
 import type { CompetitorData } from '@/modules/competitor/types';
 import type { ContentGeneratorOutput } from '@/modules/content-generator/types';
 import type { ActionPlan } from '@/modules/action-plan/types';
+import type { ComparisonInsight, CompetitorComparison } from '@/modules/comparison-insight/types';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -338,14 +339,18 @@ export default async function AnalysisResultPage({ params }: PageProps) {
               </div>
             )}
 
-            {/* Competitor Landscape */}
+            {/* Why Competitors Outrank You */}
             {(result.competitorData?.competitors?.length ?? 0) > 0 && (
               <div>
                 <div className="flex items-center gap-2 mb-4">
-                  <div className="text-[13px] font-semibold text-zinc-100">Competitor Landscape</div>
+                  <div className="text-[13px] font-semibold text-zinc-100">Why Competitors Outrank You</div>
                   <div className="flex-1 h-px bg-white/[0.05]" />
                 </div>
-                <CompetitorPanel data={result.competitorData as CompetitorData | undefined} />
+                <WhyCompetitorsPanel
+                  competitorData={result.competitorData as CompetitorData}
+                  competitorComparison={result.competitorComparison as CompetitorComparison | undefined}
+                  comparisonInsight={result.comparisonInsight as ComparisonInsight | undefined}
+                />
               </div>
             )}
 
