@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { detectIndustry } from '@/modules/vertical/detect';
+import { detectIndustry, loadPlaybook } from '@/modules/vertical/detect';
 import type { SanitizedPage } from '@/modules/scraper/types';
 
 vi.mock('@anthropic-ai/sdk', () => {
@@ -192,5 +192,168 @@ describe('detectIndustry — result structure', () => {
       h1: undefined as unknown as string,
       url: 'https://example.com',
     }))).resolves.not.toThrow();
+  });
+});
+
+// ── Phase 13: Healthcare detection ──────────────────────────────────────────
+describe('detectIndustry — healthcare', () => {
+  it('detects healthcare from MedicalClinic schema type', async () => {
+    const result = await detectIndustry(makePage({ structuredDataTypes: ['MedicalClinic'] }));
+    expect(result.industry).toBe('healthcare');
+    expect(result.confidence).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it('detects healthcare from Physician schema type', async () => {
+    const result = await detectIndustry(makePage({ structuredDataTypes: ['Physician'] }));
+    expect(result.industry).toBe('healthcare');
+  });
+
+  it('detects healthcare from /klinika/ URL slug', async () => {
+    const result = await detectIndustry(
+      makePage({ url: 'https://example.com/klinika/ortopeda-warszawa' }),
+    );
+    expect(result.industry).toBe('healthcare');
+    expect(result.confidence).toBeGreaterThanOrEqual(0.85);
+  });
+
+  it('detects healthcare from keyword signals', async () => {
+    const result = await detectIndustry(
+      makePage({
+        title: 'Klinika Ortopedyczna Warszawa — Prywatny Ortopeda',
+        h1: 'Specjalista ortopeda Warszawa Mokotów',
+        h2s: ['Zakres specjalizacji', 'Godziny przyjęć'],
+      }),
+    );
+    expect(result.industry).toBe('healthcare');
+  });
+});
+
+// ── Phase 13: Legal service detection ───────────────────────────────────────
+describe('detectIndustry — legal_service', () => {
+  it('detects legal_service from LegalService schema type (not local_service)', async () => {
+    const result = await detectIndustry(makePage({ structuredDataTypes: ['LegalService'] }));
+    expect(result.industry).toBe('legal_service');
+    expect(result.industry).not.toBe('local_service');
+  });
+
+  it('detects legal_service from Attorney schema type', async () => {
+    const result = await detectIndustry(makePage({ structuredDataTypes: ['Attorney'] }));
+    expect(result.industry).toBe('legal_service');
+  });
+
+  it('detects legal_service from /kancelaria/ URL slug', async () => {
+    const result = await detectIndustry(
+      makePage({ url: 'https://example.com/kancelaria/prawo-rodzinne-warszawa' }),
+    );
+    expect(result.industry).toBe('legal_service');
+    expect(result.confidence).toBeGreaterThanOrEqual(0.85);
+  });
+
+  it('detects legal_service from keyword signals', async () => {
+    const result = await detectIndustry(
+      makePage({
+        title: 'Kancelaria Adwokacka Warszawa — Adwokat Kowalski',
+        h1: 'Adwokat prawo rodzinne Warszawa',
+        h2s: ['Zakres usług prawnych', 'Kontakt z kancelarią'],
+      }),
+    );
+    expect(result.industry).toBe('legal_service');
+  });
+});
+
+// ── Phase 13: Restaurant detection ──────────────────────────────────────────
+describe('detectIndustry — restaurant', () => {
+  it('detects restaurant from Restaurant schema type (not local_service)', async () => {
+    const result = await detectIndustry(makePage({ structuredDataTypes: ['Restaurant'] }));
+    expect(result.industry).toBe('restaurant');
+    expect(result.industry).not.toBe('local_service');
+  });
+
+  it('detects restaurant from FoodEstablishment schema type', async () => {
+    const result = await detectIndustry(makePage({ structuredDataTypes: ['FoodEstablishment'] }));
+    expect(result.industry).toBe('restaurant');
+  });
+
+  it('detects restaurant from /restauracja/ URL slug', async () => {
+    const result = await detectIndustry(
+      makePage({ url: 'https://example.com/restauracja/menu-krakowski' }),
+    );
+    expect(result.industry).toBe('restaurant');
+    expect(result.confidence).toBeGreaterThanOrEqual(0.85);
+  });
+
+  it('detects restaurant from keyword signals', async () => {
+    const result = await detectIndustry(
+      makePage({
+        title: 'Restauracja Włoska Kraków — Menu i Rezerwacje',
+        h1: 'Najlepsza kuchnia włoska w Krakowie',
+        h2s: ['Nasze dania', 'Rezerwacja stolika'],
+      }),
+    );
+    expect(result.industry).toBe('restaurant');
+  });
+});
+
+// ── Phase 13: SaaS detection ─────────────────────────────────────────────────
+describe('detectIndustry — saas', () => {
+  it('detects saas from SoftwareApplication schema type', async () => {
+    const result = await detectIndustry(makePage({ structuredDataTypes: ['SoftwareApplication'] }));
+    expect(result.industry).toBe('saas');
+  });
+
+  it('detects saas from WebApplication schema type', async () => {
+    const result = await detectIndustry(makePage({ structuredDataTypes: ['WebApplication'] }));
+    expect(result.industry).toBe('saas');
+  });
+
+  it('detects saas from /pricing URL slug', async () => {
+    const result = await detectIndustry(
+      makePage({ url: 'https://example.com/pricing' }),
+    );
+    expect(result.industry).toBe('saas');
+    expect(result.confidence).toBeGreaterThanOrEqual(0.85);
+  });
+
+  it('detects saas from keyword signals', async () => {
+    const result = await detectIndustry(
+      makePage({
+        title: 'ProjectManager SaaS — Free Trial | Features | Pricing',
+        h1: 'The best project management platform',
+        h2s: ['Pricing plans', 'Integrations', 'Free trial'],
+      }),
+    );
+    expect(result.industry).toBe('saas');
+  });
+});
+
+// ── Phase 13: loadPlaybook smoke tests ───────────────────────────────────────
+describe('loadPlaybook — new industries', () => {
+  it('returns non-null for healthcare', () => {
+    expect(loadPlaybook('healthcare')).not.toBeNull();
+  });
+
+  it('returns non-null for legal_service', () => {
+    expect(loadPlaybook('legal_service')).not.toBeNull();
+  });
+
+  it('returns non-null for restaurant', () => {
+    expect(loadPlaybook('restaurant')).not.toBeNull();
+  });
+
+  it('returns non-null for saas', () => {
+    expect(loadPlaybook('saas')).not.toBeNull();
+  });
+});
+
+// ── Phase 13: LocalServicePlaybook subtype regression ────────────────────────
+describe('LocalServicePlaybook — subtypes cleanup', () => {
+  it('does not list restaurant as a subtype (promoted to first-class type)', () => {
+    const playbook = loadPlaybook('local_service');
+    expect(playbook?.subtypes).not.toContain('restaurant');
+  });
+
+  it('does not list legal as a subtype (promoted to first-class type as legal_service)', () => {
+    const playbook = loadPlaybook('local_service');
+    expect(playbook?.subtypes).not.toContain('legal');
   });
 });

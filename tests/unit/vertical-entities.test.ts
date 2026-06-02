@@ -161,3 +161,91 @@ describe('extractEntities — unknown industry', () => {
     expect(entities).toEqual({});
   });
 });
+
+// ── Phase 13: Healthcare entity extraction ───────────────────────────────────
+describe('extractEntities — healthcare', () => {
+  it('extracts city and district from clinic page', () => {
+    const page = makePage({
+      title: 'Klinika Ortopedyczna Warszawa Mokotów — Dr Kowalski',
+      h1: 'Ortopeda prywatny Warszawa',
+    });
+    const entities = extractEntities(page, 'healthcare') as Record<string, unknown>;
+    expect(entities['city']).toBe('Warszawa');
+    expect(entities['district']).toBe('Mokotów');
+  });
+
+  it('extracts specialization from healthcare page', () => {
+    const page = makePage({
+      title: 'Gabinet Kardiologiczny Kraków — Kardiolog prywatny',
+      h1: 'Kardiolog Kraków',
+    });
+    const entities = extractEntities(page, 'healthcare') as Record<string, unknown>;
+    expect(entities['specialization']).toBeTruthy();
+  });
+});
+
+// ── Phase 13: Legal service entity extraction ────────────────────────────────
+describe('extractEntities — legal_service', () => {
+  it('extracts city and district from law firm page', () => {
+    const page = makePage({
+      title: 'Kancelaria Prawna Warszawa Śródmieście — Adwokat Kowalski',
+      h1: 'Adwokat prawo rodzinne Warszawa',
+    });
+    const entities = extractEntities(page, 'legal_service') as Record<string, unknown>;
+    expect(entities['city']).toBe('Warszawa');
+  });
+
+  it('extracts practiceArea from legal page', () => {
+    const page = makePage({
+      title: 'Kancelaria Prawa Rodzinnego Kraków',
+      h1: 'Prawo rodzinne i alimenty — Adwokat Kraków',
+    });
+    const entities = extractEntities(page, 'legal_service') as Record<string, unknown>;
+    expect(entities['practiceArea']).toBeTruthy();
+  });
+});
+
+// ── Phase 13: Restaurant entity extraction ───────────────────────────────────
+describe('extractEntities — restaurant', () => {
+  it('extracts city from restaurant page', () => {
+    const page = makePage({
+      title: 'Restauracja Włoska Kraków — Menu',
+      h1: 'Najlepsza pizza w Krakowie',
+    });
+    const entities = extractEntities(page, 'restaurant') as Record<string, unknown>;
+    expect(entities['city']).toBe('Kraków');
+  });
+
+  it('extracts cuisineType from restaurant page', () => {
+    const page = makePage({
+      title: 'Restauracja Japońska Warszawa — Sushi Bar',
+      h1: 'Kuchnia japońska Warszawa',
+    });
+    const entities = extractEntities(page, 'restaurant') as Record<string, unknown>;
+    expect(entities['cuisineType']).toBeTruthy();
+  });
+});
+
+// ── Phase 13: SaaS entity extraction (no city/district) ─────────────────────
+describe('extractEntities — saas', () => {
+  it('does not extract city even when city name appears in body text', () => {
+    const page = makePage({
+      title: 'ProjectManager SaaS — Free Trial | Features | Pricing',
+      h1: 'The best project management platform',
+      bodyText: 'Trusted by teams in Warszawa and beyond. Enterprise plans available.',
+    });
+    const entities = extractEntities(page, 'saas') as Record<string, unknown>;
+    expect(entities['city']).toBeUndefined();
+    expect(entities['district']).toBeUndefined();
+  });
+
+  it('extracts pricingModel when present', () => {
+    const page = makePage({
+      title: 'Notion Alternative — Freemium Plan Available',
+      h1: 'Try free, upgrade when ready',
+      bodyText: 'Start with our freemium tier. No credit card required.',
+    });
+    const entities = extractEntities(page, 'saas') as Record<string, unknown>;
+    expect(entities['pricingModel']).toBe('freemium');
+  });
+});

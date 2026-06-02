@@ -7,10 +7,67 @@ vi.mock('@anthropic-ai/sdk', () => ({
 }));
 
 import { ActionPlanSchema } from '@/modules/action-plan/types';
+import { buildActionPlanPrompt } from '@/modules/action-plan/index';
 import { computeKeywordPriorities } from '@/modules/action-plan/priority';
 import { KeywordProposalSchema } from '@/modules/ai/types';
 import type { KeywordProposal } from '@/modules/ai/types';
 import type { GscPageData } from '@/modules/google/types';
+import type { FullAnalysisResult } from '@/modules/analysis/types';
+import type { IndustryResult } from '@/modules/vertical/types';
+
+/** Minimal valid FullAnalysisResult for action plan prompt builder tests */
+function makeFullAnalysisResult(overrides: Partial<FullAnalysisResult> = {}): FullAnalysisResult {
+  return {
+    analysisId: 'test-id',
+    url: 'https://example.com',
+    score: 72,
+    categoryScores: { title: 15, metaDescription: 12, headings: 14, content: 16, technical: 15, images: 10 },
+    issues: [],
+    inferredKeyword: 'test keyword',
+    relatedKeywords: [],
+    extractedElements: {
+      title: 'Test Page Title',
+      metaDescription: 'Test meta description',
+      h1: 'Test H1',
+      h1Count: 1,
+      h2s: [],
+      h3s: [],
+      wordCount: 100,
+      bodyText: 'Sample body text for testing purposes.',
+      images: { total: 0, missingAlt: 0, emptyAlt: 0, withoutDimensions: 0, withGenericFilenames: 0 },
+      canonical: '',
+      hasViewport: true,
+      langAttr: 'en',
+      robotsNoindex: false,
+      ogTitle: '',
+      ogDescription: '',
+      ogImage: '',
+      ogUrl: '',
+      ogType: '',
+      structuredDataTypes: [],
+      publishedTime: '',
+      authorName: '',
+      lcpImageHasLazy: false,
+      lcpImageHasFetchPriority: false,
+      hasPreloadImage: false,
+      internalLinks: 0,
+      externalLinks: 0,
+      linksWithoutAnchorText: 0,
+      isWordPress: false,
+      wordPressSeoPlugin: 'none',
+    },
+    recommendations: {
+      titleRewrite: { text: 'Rewritten title', reasoning: 'Because.' },
+      metaDescriptionRewrite: { text: 'Rewritten meta description that is longer.', reasoning: 'Because.' },
+      h1Rewrite: { text: 'Rewritten H1 heading', reasoning: 'Because.' },
+      overallSummary: 'Overall summary here.',
+      keywordProposals: [],
+    },
+    aiStatus: 'success',
+    createdAt: '2026-05-01T00:00:00Z',
+    ...overrides,
+  };
+}
 
 // Test data fixtures
 const makeProposal = (overrides: Partial<KeywordProposal>): KeywordProposal => ({
@@ -128,5 +185,53 @@ describe('KeywordProposalSchema backward compatibility', () => {
       difficulty: 'low',
     };
     expect(KeywordProposalSchema.safeParse(proposal).success).toBe(true);
+  });
+});
+
+// ── Phase 13: Benchmark injection ────────────────────────────────────────────
+describe('buildActionPlanPrompt — benchmark injection', () => {
+  it('includes benchmark lines when industry has playbook with benchmarks', () => {
+    const result = makeFullAnalysisResult({
+      industryResult: {
+        industry: 'healthcare',
+        confidence: 0.95,
+        detectedEntities: {},
+        location: undefined,
+      } as IndustryResult,
+    });
+    const prompt = buildActionPlanPrompt(result);
+    expect(prompt).toContain('Industry benchmarks');
+    expect(prompt).toContain('Typical word count: 1400 words');
+    expect(prompt).toContain('FAQ section: 6 questions');
+    expect(prompt).toContain('Typical H2 count: 5 sections');
+    expect(prompt).toContain('Local SEO focus: district + city');
+  });
+
+  it('includes saas benchmark without local SEO focus line', () => {
+    const result = makeFullAnalysisResult({
+      industryResult: {
+        industry: 'saas',
+        confidence: 0.90,
+        detectedEntities: {},
+        location: undefined,
+      } as IndustryResult,
+    });
+    const prompt = buildActionPlanPrompt(result);
+    expect(prompt).toContain('Industry benchmarks');
+    expect(prompt).toContain('Typical word count: 2000 words');
+    expect(prompt).not.toContain('Local SEO focus');
+  });
+
+  it('does not include benchmark lines when industry has no playbook', () => {
+    const result = makeFullAnalysisResult({
+      industryResult: {
+        industry: 'education',
+        confidence: 0.70,
+        detectedEntities: {},
+        location: undefined,
+      } as IndustryResult,
+    });
+    const prompt = buildActionPlanPrompt(result);
+    expect(prompt).not.toContain('Industry benchmarks');
   });
 });
