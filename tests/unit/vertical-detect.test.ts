@@ -357,3 +357,129 @@ describe('LocalServicePlaybook — subtypes cleanup', () => {
     expect(playbook?.subtypes).not.toContain('legal');
   });
 });
+
+// ── Phase 14: Education detection ────────────────────────────────────────────
+describe('detectIndustry — education', () => {
+  it('detects education from EducationalOrganization schema type', async () => {
+    const result = await detectIndustry(makePage({ structuredDataTypes: ['EducationalOrganization'] }));
+    expect(result.industry).toBe('education');
+    expect(result.confidence).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it('detects education from Course schema type', async () => {
+    const result = await detectIndustry(makePage({ structuredDataTypes: ['Course'] }));
+    expect(result.industry).toBe('education');
+    expect(result.confidence).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it('detects education from /kurs/ URL slug', async () => {
+    const result = await detectIndustry(
+      makePage({ url: 'https://example.com/kurs/jezyk-angielski-warszawa' }),
+    );
+    expect(result.industry).toBe('education');
+    expect(result.confidence).toBeGreaterThanOrEqual(0.85);
+  });
+
+  it('detects education from keyword signals', async () => {
+    const result = await detectIndustry(
+      makePage({
+        title: 'Szkoła Językowa Warszawa — Kursy Angielskiego i Niemieckiego',
+        h1: 'Kurs języka angielskiego Warszawa certyfikat',
+        h2s: ['Program nauczania', 'Certyfikaty i akredytacje'],
+      }),
+    );
+    expect(result.industry).toBe('education');
+  });
+});
+
+// ── Phase 14: Finance detection ───────────────────────────────────────────────
+describe('detectIndustry — finance', () => {
+  it('detects finance from FinancialService schema type', async () => {
+    const result = await detectIndustry(makePage({ structuredDataTypes: ['FinancialService'] }));
+    expect(result.industry).toBe('finance');
+    expect(result.confidence).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it('detects finance from InsuranceAgency schema type', async () => {
+    const result = await detectIndustry(makePage({ structuredDataTypes: ['InsuranceAgency'] }));
+    expect(result.industry).toBe('finance');
+    expect(result.confidence).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it('detects finance from /doradca-kredytowy/ URL slug', async () => {
+    const result = await detectIndustry(
+      makePage({ url: 'https://example.com/doradca-kredytowy/warszawa' }),
+    );
+    expect(result.industry).toBe('finance');
+    expect(result.confidence).toBeGreaterThanOrEqual(0.85);
+  });
+
+  it('detects finance from keyword signals', async () => {
+    const result = await detectIndustry(
+      makePage({
+        title: 'Biuro Rachunkowe Warszawa — Księgowość i Podatki',
+        h1: 'Doradca podatkowy Warszawa Mokotów',
+        h2s: ['Usługi księgowe', 'Rozliczenia podatkowe'],
+      }),
+    );
+    expect(result.industry).toBe('finance');
+  });
+});
+
+// ── Phase 14: Local service subtype detection ────────────────────────────────
+describe('detectIndustry — local_service subtype', () => {
+  it('returns dental subtype for dental keyword page', async () => {
+    const result = await detectIndustry(
+      makePage({
+        structuredDataTypes: ['LocalBusiness'],
+        title: 'Gabinet Stomatologiczny Warszawa — Dentysta',
+        h1: 'Dentysta Warszawa Mokotów',
+      }),
+    );
+    expect(result.industry).toBe('local_service');
+    expect(result.subtype).toBe('dental');
+  });
+
+  it('returns salon subtype for salon keyword page', async () => {
+    const result = await detectIndustry(
+      makePage({
+        structuredDataTypes: ['LocalBusiness'],
+        title: 'Salon Fryzjerski Kraków — Fryzjer',
+        h1: 'Fryzjer Kraków Kazimierz',
+      }),
+    );
+    expect(result.industry).toBe('local_service');
+    expect(result.subtype).toBe('salon');
+  });
+
+  it('returns plumbing subtype for plumbing keyword page', async () => {
+    const result = await detectIndustry(
+      makePage({
+        structuredDataTypes: ['LocalBusiness'],
+        title: 'Hydraulik Gdańsk — Pogotowie Hydrauliczne 24h',
+        h1: 'Hydraulik awaryjny Gdańsk',
+      }),
+    );
+    expect(result.industry).toBe('local_service');
+    expect(result.subtype).toBe('plumbing');
+  });
+
+  it('returns undefined subtype for generic local_service page', async () => {
+    const result = await detectIndustry(
+      makePage({ structuredDataTypes: ['LocalBusiness'] }),
+    );
+    expect(result.industry).toBe('local_service');
+    expect(result.subtype).toBeUndefined();
+  });
+});
+
+// ── Phase 14: loadPlaybook smoke tests ───────────────────────────────────────
+describe('loadPlaybook — Phase 14 industries', () => {
+  it('returns non-null for education', () => {
+    expect(loadPlaybook('education')).not.toBeNull();
+  });
+
+  it('returns non-null for finance', () => {
+    expect(loadPlaybook('finance')).not.toBeNull();
+  });
+});

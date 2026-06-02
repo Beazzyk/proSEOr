@@ -249,3 +249,64 @@ describe('extractEntities — saas', () => {
     expect(entities['pricingModel']).toBe('freemium');
   });
 });
+
+// ── Phase 14: Education entity extraction ────────────────────────────────────
+describe('extractEntities — education', () => {
+  it('extracts city and district from local school page', () => {
+    const page = makePage({
+      title: 'Szkoła Językowa Warszawa Mokotów — Kursy Angielskiego',
+      h1: 'Kurs angielskiego Warszawa',
+    });
+    const entities = extractEntities(page, 'education') as Record<string, unknown>;
+    expect(entities['city']).toBe('Warszawa');
+    expect(entities['district']).toBe('Mokotów');
+  });
+
+  it('extracts subjectArea from education page', () => {
+    const page = makePage({
+      title: 'Kurs Matematyki Kraków — Korepetycje',
+      h1: 'Matematyka — korepetycje online i stacjonarnie',
+    });
+    const entities = extractEntities(page, 'education') as Record<string, unknown>;
+    expect(entities['subjectArea']).toBeTruthy();
+  });
+
+  it('does not extract city for online education page (no Polish city in text)', () => {
+    const page = makePage({
+      title: 'Learn English Online — Advanced Course',
+      h1: 'Advanced English certification course',
+    });
+    const entities = extractEntities(page, 'education') as Record<string, unknown>;
+    expect(entities['city']).toBeUndefined();
+  });
+});
+
+// ── Phase 14: Finance entity extraction ──────────────────────────────────────
+describe('extractEntities — finance', () => {
+  it('extracts city and district from finance page', () => {
+    const page = makePage({
+      title: 'Doradca Kredytowy Warszawa Mokotów — Kredyty i Hipoteki',
+      h1: 'Doradca kredytowy Warszawa',
+    });
+    const entities = extractEntities(page, 'finance') as Record<string, unknown>;
+    expect(entities['city']).toBe('Warszawa');
+    expect(entities['district']).toBe('Mokotów');
+  });
+
+  it('extracts serviceType from finance page', () => {
+    const page = makePage({
+      title: 'Biuro Rachunkowe Kraków — Księgowość dla Firm',
+      h1: 'Usługi księgowości i podatki Kraków',
+    });
+    const entities = extractEntities(page, 'finance') as Record<string, unknown>;
+    expect(entities['serviceType']).toBeTruthy();
+  });
+
+  it('extracts licenseNumber when KNF pattern present', () => {
+    const page = makePage({
+      bodyText: 'Firma posiada licencję KNF 12345. Działamy zgodnie z przepisami.',
+    });
+    const entities = extractEntities(page, 'finance') as Record<string, unknown>;
+    expect(entities['licenseNumber']).toBeTruthy();
+  });
+});

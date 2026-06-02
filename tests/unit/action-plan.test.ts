@@ -225,7 +225,7 @@ describe('buildActionPlanPrompt — benchmark injection', () => {
   it('does not include benchmark lines when industry has no playbook', () => {
     const result = makeFullAnalysisResult({
       industryResult: {
-        industry: 'education',
+        industry: 'unknown',
         confidence: 0.70,
         detectedEntities: {},
         location: undefined,
@@ -233,5 +233,68 @@ describe('buildActionPlanPrompt — benchmark injection', () => {
     });
     const prompt = buildActionPlanPrompt(result);
     expect(prompt).not.toContain('Industry benchmarks');
+  });
+});
+
+// ── Phase 14: Benchmark injection for new industries ──────────────────────────
+describe('buildActionPlanPrompt — Phase 14 benchmark injection', () => {
+  it('includes education benchmark when industry is education', () => {
+    const result = makeFullAnalysisResult({
+      industryResult: {
+        industry: 'education',
+        confidence: 0.90,
+        detectedEntities: {},
+        location: undefined,
+      } as IndustryResult,
+    });
+    const prompt = buildActionPlanPrompt(result);
+    expect(prompt).toContain('Industry benchmarks');
+    expect(prompt).toContain('Local SEO focus: district + city');
+  });
+
+  it('includes finance benchmark when industry is finance', () => {
+    const result = makeFullAnalysisResult({
+      industryResult: {
+        industry: 'finance',
+        confidence: 0.90,
+        detectedEntities: {},
+        location: undefined,
+      } as IndustryResult,
+    });
+    const prompt = buildActionPlanPrompt(result);
+    expect(prompt).toContain('Industry benchmarks');
+    expect(prompt).toContain('Local SEO focus: district + city');
+  });
+
+  it('uses dental subtype playbook benchmarks for dental local_service page', () => {
+    const result = makeFullAnalysisResult({
+      industryResult: {
+        industry: 'local_service',
+        subtype: 'dental',
+        confidence: 0.95,
+        detectedEntities: {},
+        location: undefined,
+      } as IndustryResult,
+    });
+    const prompt = buildActionPlanPrompt(result);
+    expect(prompt).toContain('Industry benchmarks');
+    // DentalPlaybook.benchmarks.avgWordCount = 1100 (distinct from generic LocalServicePlaybook = 1000)
+    expect(prompt).toContain('Typical word count: 1100 words');
+  });
+
+  it('falls back to generic LocalServicePlaybook for unrecognized subtype', () => {
+    const result = makeFullAnalysisResult({
+      industryResult: {
+        industry: 'local_service',
+        subtype: 'auto_repair',
+        confidence: 0.95,
+        detectedEntities: {},
+        location: undefined,
+      } as IndustryResult,
+    });
+    const prompt = buildActionPlanPrompt(result);
+    expect(prompt).toContain('Industry benchmarks');
+    // LocalServicePlaybook.benchmarks.avgWordCount = 1000
+    expect(prompt).toContain('Typical word count: 1000 words');
   });
 });
