@@ -28,7 +28,7 @@
 - [x] **Phase 10: Competitor Intelligence Foundation** — Industry-aware SERP query selection, deterministic relevance scoring, SSRF-safe body metric scraping, and relevance badge UI (completed 2026-06-02)
 - [x] **Phase 11: Why Competitors Outrank You** — Side-by-side comparison table (word count, FAQ, local keywords, schema, alt text) with AI-generated conclusion replacing raw Competitor Landscape (completed 2026-06-02)
 - [ ] **Phase 12: Content Gap Analysis** — Claude compares competitor body topics vs user page; surfaces "Missing Topics" list with potential impact rating
-- [ ] **Phase 13: Industry Intelligence v2** — Expand vertical coverage (healthcare, legal, restaurant, saas); deepen playbooks with industry-specific benchmarks and ranking signals
+- [x] **Phase 13: Industry Intelligence v2** — Expand vertical coverage (healthcare, legal, restaurant, saas); deepen playbooks with industry-specific benchmarks and ranking signals (completed 2026-06-02)
 
 ---
 
@@ -171,15 +171,15 @@ Plans:
 - [x] 12-01-PLAN.md — content-gap module (types, callClaudeForGapAnalysis, buildGapPrompt), bodySnippet capture in competitor module, Step 4d pipeline wiring, unit tests
 - [x] 12-02-PLAN.md — ContentGapPanel Server Component + wire into analysis results page below WhyCompetitorsPanel
 
-### Phase 13: Industry Intelligence v2
+### Phase 13: Industry Intelligence v2 ✓ Complete (2026-06-02)
 **Goal:** Expand vertical coverage beyond the 4 existing industries (real_estate, hospitality, local_service, ecommerce) to include healthcare, legal, restaurant, and saas. Deepen playbooks with industry-specific ranking benchmarks, required content elements, and local SEO signals unique to each vertical.
 **Key outputs:** 4 new industry playbooks, expanded entity extraction, industry-specific benchmark data in AI Action Plan
 **Depends on:** Phase 9
 **Requirements:** VERT-11, VERT-12, VERT-13, VERT-14
-**Plans:** 2 plans
+**Plans:** 2/2 complete
 Plans:
-- [ ] 13-01-PLAN.md — Wave 0 test stubs, types.ts extensions, 4 playbook files, detect.ts extensions (SCHEMA_INDUSTRY_MAP, URL slugs, keyword dicts, PLAYBOOK_MAP, Haiku prompt)
-- [ ] 13-02-PLAN.md — entities.ts (4 new extraction functions + switch cases), index.ts re-exports, action-plan/index.ts benchmark injection, full test suite green
+- [x] 13-01-PLAN.md — Wave 0 test stubs, types.ts extensions, 4 playbook files, detect.ts extensions (SCHEMA_INDUSTRY_MAP, URL slugs, keyword dicts, PLAYBOOK_MAP, Haiku prompt)
+- [x] 13-02-PLAN.md — entities.ts (4 new extraction functions + switch cases), index.ts re-exports, action-plan/index.ts benchmark injection, full test suite green
 
 ---
 
@@ -202,4 +202,4 @@ Plans:
 | 10. Competitor Deep Scrape | Planned | - |
 | 11. Why Competitors Outrank You | Complete | 2026-06-02 |
 | 12. Content Gap Analysis | Complete | 2026-06-02 |
-| 13. Industry Intelligence v2 | Planned | - |
+| 13. Industry Intelligence v2 | Complete | 2026-06-02 |

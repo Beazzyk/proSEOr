@@ -113,10 +113,10 @@
 
 ### Industry Intelligence v2 (VERT-V2)
 
-- [ ] **VERT-11**: System detects and handles `healthcare` industry with appropriate playbook (clinic keywords, trust signals, local SEO patterns)
-- [ ] **VERT-12**: System detects and handles `legal` industry with appropriate playbook (practice area keywords, local bar association signals, trust elements)
-- [ ] **VERT-13**: System detects and handles `restaurant` industry with appropriate playbook (menu keywords, location signals, reservation and review schema)
-- [ ] **VERT-14**: System detects and handles `saas` industry with appropriate playbook (feature keywords, comparison intent, trial/demo CTAs)
+- [x] **VERT-11**: System detects and handles `healthcare` industry with appropriate playbook (clinic keywords, trust signals, local SEO patterns)
+- [x] **VERT-12**: System detects and handles `legal` industry with appropriate playbook (practice area keywords, local bar association signals, trust elements)
+- [x] **VERT-13**: System detects and handles `restaurant` industry with appropriate playbook (menu keywords, location signals, reservation and review schema)
+- [x] **VERT-14**: System detects and handles `saas` industry with appropriate playbook (feature keywords, comparison intent, trial/demo CTAs)
 
 ---
 
@@ -191,7 +191,7 @@ _Populated by roadmap creation — 2026-04-21._
 | GAP-01 | Phase 12: Content Gap Analysis | Planned |
 | GAP-02 | Phase 12: Content Gap Analysis | Planned |
 | GAP-03 | Phase 12: Content Gap Analysis | Planned |
-| VERT-11 | Phase 13: Industry Intelligence v2 | Planned |
-| VERT-12 | Phase 13: Industry Intelligence v2 | Planned |
-| VERT-13 | Phase 13: Industry Intelligence v2 | Planned |
-| VERT-14 | Phase 13: Industry Intelligence v2 | Planned |
+| VERT-11 | Phase 13: Industry Intelligence v2 | Complete |
+| VERT-12 | Phase 13: Industry Intelligence v2 | Complete |
+| VERT-13 | Phase 13: Industry Intelligence v2 | Complete |
+| VERT-14 | Phase 13: Industry Intelligence v2 | Complete |
