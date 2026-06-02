@@ -161,15 +161,15 @@ Plans:
 - [x] 11-01-PLAN.md — comparison-insight module (types, computeCompetitorComparison, callClaudeForComparison), wire Step 4c into runAnalysis, unit tests
 - [x] 11-02-PLAN.md — WhyCompetitorsPanel component, replace CompetitorPanel in results page
 
-### Phase 12: Content Gap Analysis
+### Phase 12: Content Gap Analysis ✓ Complete (2026-06-02)
 **Goal:** Claude compares the topics covered by top 3 competitor pages against the user's page and surfaces a "Missing Topics" list — specific subjects competitors mention that the user's page does not, each with an estimated SEO impact.
 **Key outputs:** Missing Topics list with impact rating, displayed as a new panel below Why Competitors Outrank You
 **Depends on:** Phase 10
 **Requirements:** GAP-01, GAP-02, GAP-03
-**Plans:** 2 plans
+**Plans:** 2/2 complete
 Plans:
-- [ ] 12-01-PLAN.md — content-gap module (types, callClaudeForGapAnalysis, buildGapPrompt), bodySnippet capture in competitor module, Step 4d pipeline wiring, unit tests
-- [ ] 12-02-PLAN.md — ContentGapPanel Server Component + wire into analysis results page below WhyCompetitorsPanel
+- [x] 12-01-PLAN.md — content-gap module (types, callClaudeForGapAnalysis, buildGapPrompt), bodySnippet capture in competitor module, Step 4d pipeline wiring, unit tests
+- [x] 12-02-PLAN.md — ContentGapPanel Server Component + wire into analysis results page below WhyCompetitorsPanel
 
 ### Phase 13: Industry Intelligence v2
 **Goal:** Expand vertical coverage beyond the 4 existing industries (real_estate, hospitality, local_service, ecommerce) to include healthcare, legal, restaurant, and saas. Deepen playbooks with industry-specific ranking benchmarks, required content elements, and local SEO signals unique to each vertical.
@@ -197,5 +197,5 @@ Plans:
 | 9. AI Action Plan + Keyword Priority | Complete | 2026-06-01 |
 | 10. Competitor Deep Scrape | Planned | - |
 | 11. Why Competitors Outrank You | Complete | 2026-06-02 |
-| 12. Content Gap Analysis | Planned | - |
+| 12. Content Gap Analysis | Complete | 2026-06-02 |
 | 13. Industry Intelligence v2 | Planned | - |
