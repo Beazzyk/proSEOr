@@ -101,9 +101,9 @@
 - [ ] **COMP-01**: The competitor module fetches full body HTML of each competitor page and extracts: word count, presence of FAQ section, image alt text count, H2 count, local keyword density
 - [ ] **COMP-02**: Competitor body scraping is non-fatal — if a competitor page is unreachable, the pipeline continues with available data
 - [ ] **COMP-03**: Extended CompetitorSnapshot is persisted in the analyses JSONB result alongside existing title/H1/H2/meta data
-- [ ] **COMP-04**: Analysis results page shows a "Why Competitors Outrank You" panel with a metrics comparison table (user vs avg competitor) for word count, FAQ, local keywords, schema markup, image alt text
-- [ ] **COMP-05**: The comparison panel includes an AI-generated paragraph (2–4 sentences) explaining what competitors do better and the ranking impact
-- [ ] **COMP-06**: The existing raw Competitor Landscape panel is replaced by the Why Competitors Outrank You panel
+- [x] **COMP-04**: Analysis results page shows a "Why Competitors Outrank You" panel with a metrics comparison table (user vs avg competitor) for word count, FAQ, local keywords, schema markup, image alt text
+- [x] **COMP-05**: The comparison panel includes an AI-generated paragraph (2–4 sentences) explaining what competitors do better and the ranking impact
+- [x] **COMP-06**: The existing raw Competitor Landscape panel is replaced by the Why Competitors Outrank You panel
 
 ### Content Gap Analysis (GAP)
 
@@ -185,9 +185,9 @@ _Populated by roadmap creation — 2026-04-21._
 | COMP-01 | Phase 10: Competitor Intelligence Foundation | Planned |
 | COMP-02 | Phase 10: Competitor Intelligence Foundation | Planned |
 | COMP-03 | Phase 10: Competitor Intelligence Foundation | Planned |
-| COMP-04 | Phase 11: Why Competitors Outrank You | Planned |
-| COMP-05 | Phase 11: Why Competitors Outrank You | Planned |
-| COMP-06 | Phase 11: Why Competitors Outrank You | Planned |
+| COMP-04 | Phase 11: Why Competitors Outrank You | Complete |
+| COMP-05 | Phase 11: Why Competitors Outrank You | Complete |
+| COMP-06 | Phase 11: Why Competitors Outrank You | Complete |
 | GAP-01 | Phase 12: Content Gap Analysis | Planned |
 | GAP-02 | Phase 12: Content Gap Analysis | Planned |
 | GAP-03 | Phase 12: Content Gap Analysis | Planned |
