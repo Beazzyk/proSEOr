@@ -177,7 +177,10 @@ Plans:
 **Key outputs:** 2 new top-level playbooks (education, finance), updated subtype dispatch in local_service playbook, expanded entity extraction for all new subtypes, updated detect.ts SCHEMA_INDUSTRY_MAP and keyword arrays
 **Depends on:** Phase 13
 **Requirements:** VERT-21, VERT-22, VERT-23
-**Plans:** TBD
+**Plans:** 2 plans
+Plans:
+- [ ] 14-01-PLAN.md — TDD stubs + types.ts extensions + education/finance playbooks + detect.ts extensions (schema map, URL slugs, keywords, subtype detection) + local-service.ts subtype constants + LOCAL_SERVICE_SUBTYPES map
+- [ ] 14-02-PLAN.md — entities.ts (2 new extraction functions + switch cases) + index.ts re-exports + action-plan/index.ts subtype-aware benchmark lookup + full test suite green
 
 ---
 
