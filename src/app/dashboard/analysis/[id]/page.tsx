@@ -254,7 +254,7 @@ export default async function AnalysisResultPage({ params }: PageProps) {
 
             {/* Action Plan — must be FIRST element in right column (ACT-01: above score and all other sections) */}
             {result.actionPlan && (
-              <ActionPlanPanel actions={(result.actionPlan as ActionPlan).actions} />
+              <ActionPlanPanel actions={result.actionPlan.actions} />
             )}
 
             {/* Claude's take */}
