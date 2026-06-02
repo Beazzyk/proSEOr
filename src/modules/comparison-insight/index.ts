@@ -105,7 +105,10 @@ export function computeCompetitorComparison(
       userValue: parseFloat(userLocalDensity.toFixed(2)),
       avgCompetitor: avgLocalDensity !== null ? parseFloat(avgLocalDensity.toFixed(2)) : null,
       unit: '%',
-      userWins: numericWins(userLocalDensity, avgLocalDensity),
+      userWins: numericWins(
+        parseFloat(userLocalDensity.toFixed(2)),
+        avgLocalDensity !== null ? parseFloat(avgLocalDensity.toFixed(2)) : null,
+      ),
     },
     {
       metric: 'Schema Markup',
@@ -118,7 +121,7 @@ export function computeCompetitorComparison(
       userValue: userImageAltCount,
       avgCompetitor: avgImageAlt !== null ? Math.round(avgImageAlt) : null,
       unit: 'count',
-      userWins: numericWins(userImageAltCount, avgImageAlt),
+      userWins: numericWins(userImageAltCount, avgImageAlt !== null ? Math.round(avgImageAlt) : null),
     },
   ];
 
