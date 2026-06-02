@@ -7,6 +7,10 @@ import { RealEstatePlaybook } from './playbooks/real-estate';
 import { HospitalityPlaybook } from './playbooks/hospitality';
 import { LocalServicePlaybook } from './playbooks/local-service';
 import { EcommercePlaybook } from './playbooks/ecommerce';
+import { HealthcarePlaybook } from './playbooks/healthcare';
+import { LegalServicePlaybook } from './playbooks/legal-service';
+import { RestaurantPlaybook } from './playbooks/restaurant';
+import { SaasPlaybook } from './playbooks/saas';
 
 // NOTE: Do NOT import callClaude from '../ai/index' — creates a circular dependency.
 // The Haiku client is instantiated locally.
@@ -42,14 +46,29 @@ const SCHEMA_INDUSTRY_MAP: Record<string, Industry> = {
   BedAndBreakfast: 'hospitality',
   Resort: 'hospitality',
   VacationRental: 'hospitality',
-  // Local service
-  Restaurant: 'local_service',
+  // Healthcare (D-06) — MedicalBusiness promoted from local_service
+  MedicalClinic: 'healthcare',
+  Physician: 'healthcare',
+  Hospital: 'healthcare',
+  Dentist: 'healthcare',
+  MedicalBusiness: 'healthcare',
+  // Legal service (D-06) — LegalService promoted from local_service
+  LegalService: 'legal_service',
+  Attorney: 'legal_service',
+  Notary: 'legal_service',
+  // Restaurant (D-06) — Restaurant promoted from local_service
+  Restaurant: 'restaurant',
+  FoodEstablishment: 'restaurant',
+  CafeOrCoffeeShop: 'restaurant',
+  FastFoodRestaurant: 'restaurant',
+  // Local service (generic — dental, salon, auto, etc.)
   LocalBusiness: 'local_service',
-  MedicalBusiness: 'local_service',
-  LegalService: 'local_service',
   HomeAndConstructionBusiness: 'local_service',
   HealthAndBeautyBusiness: 'local_service',
   AutoRepair: 'local_service',
+  // SaaS (D-06)
+  SoftwareApplication: 'saas',
+  WebApplication: 'saas',
   // Ecommerce
   Product: 'ecommerce',
   ProductGroup: 'ecommerce',
@@ -60,12 +79,41 @@ const URL_SLUG_PATTERNS: Array<{ pattern: RegExp; industry: Industry }> = [
   { pattern: /\/apartament|\/mieszkanie|\/dom-na-sprzedaz|\/nieruchomosc/, industry: 'real_estate' },
   { pattern: /\/hotel|\/nocleg|\/pensjonat/, industry: 'hospitality' },
   { pattern: /\/sklep|\/produkt|\/kategoria/, industry: 'ecommerce' },
+  { pattern: /\/klinika|\/gabinet-lekarski|\/przychodnia/, industry: 'healthcare' },
+  { pattern: /\/kancelaria|\/prawnik|\/adwokat/, industry: 'legal_service' },
+  { pattern: /\/restauracja|\/menu|\/rezerwacja-stolika/, industry: 'restaurant' },
+  { pattern: /\/pricing|\/features|\/integrations/, industry: 'saas' },
 ];
 
 const RE_KEYWORDS = ['apartament', 'mieszkanie', 'pokoje', 'nieruchomość', 'wynajem', 'sprzedaż', 'm²', 'metraż'];
 const HOSPITALITY_KEYWORDS = ['hotel', 'nocleg', 'pokój', 'rezerwacja', 'nocować', 'agroturystyka', 'pension', 'hostel'];
 const ECOMMERCE_KEYWORDS = ['kup teraz', 'dodaj do koszyka', 'cena', 'sklep', 'produkt', 'zamów', 'dostawa'];
-const LOCAL_KEYWORDS = ['restauracja', 'usługi', 'gabinet', 'klinika', 'serwis', 'fryzjer', 'dentysta', 'prawnik'];
+const LOCAL_KEYWORDS = ['usługi', 'gabinet', 'serwis', 'fryzjer', 'dentysta', 'hydraulik', 'elektryk', 'malarz'];
+const HEALTHCARE_KEYWORDS = [
+  'klinika', 'przychodnia', 'gabinet', 'lekarz', 'dentysta', 'stomatolog',
+  'specjalista', 'wizyta', 'konsultacja', 'NFZ', 'prywatny', 'ortopeda',
+  'kardiolog', 'ginekolog', 'pediatra', 'chirurg', 'neurolog', 'dermatolog',
+  'clinic', 'doctor', 'physician', 'medical', 'healthcare', 'appointment',
+];
+const LEGAL_KEYWORDS = [
+  'kancelaria', 'prawnik', 'adwokat', 'radca', 'notariusz', 'prawny',
+  'porady prawne', 'obsługa prawna', 'prawo', 'sprawa sądowa', 'umowa',
+  'odszkodowanie', 'alimenty', 'rozwód',
+  'law firm', 'attorney', 'lawyer', 'legal', 'counsel', 'litigation',
+];
+const RESTAURANT_KEYWORDS = [
+  'restauracja', 'menu', 'dania', 'kuchnia', 'rezerwacja', 'stolik',
+  'zamów jedzenie', 'dostawa jedzenia', 'pizza', 'sushi', 'bistro', 'kawiarnia',
+  'czynne', 'godziny otwarcia restauracji', 'opinie restauracji',
+  'restaurant', 'cuisine', 'reservation', 'dining', 'food delivery',
+];
+const SAAS_KEYWORDS = [
+  'oprogramowanie', 'aplikacja', 'platforma', 'abonament', 'plan cenowy',
+  'integracje', 'API', 'bezpłatna wersja próbna', 'demo', 'funkcje',
+  'software', 'pricing', 'features', 'integrations', 'free trial',
+  'saas', 'platform', 'subscription', 'enterprise', 'api', 'dashboard',
+  'onboarding', 'workflow', 'automation',
+];
 
 // ── Playbook map ───────────────────────────────────────────────────────────────
 
@@ -74,6 +122,10 @@ const PLAYBOOK_MAP: Partial<Record<Industry, IndustryPlaybook>> = {
   hospitality: HospitalityPlaybook,
   local_service: LocalServicePlaybook,
   ecommerce: EcommercePlaybook,
+  healthcare: HealthcarePlaybook,
+  legal_service: LegalServicePlaybook,
+  restaurant: RestaurantPlaybook,
+  saas: SaasPlaybook,
 };
 
 export function loadPlaybook(industry: Industry): IndustryPlaybook | null {
@@ -143,6 +195,10 @@ function classifyByHeuristics(title: string, h1: string, h2s: string[]): Classif
     { keywords: HOSPITALITY_KEYWORDS, industry: 'hospitality' },
     { keywords: ECOMMERCE_KEYWORDS, industry: 'ecommerce' },
     { keywords: LOCAL_KEYWORDS, industry: 'local_service' },
+    { keywords: HEALTHCARE_KEYWORDS, industry: 'healthcare' },
+    { keywords: LEGAL_KEYWORDS, industry: 'legal_service' },
+    { keywords: RESTAURANT_KEYWORDS, industry: 'restaurant' },
+    { keywords: SAAS_KEYWORDS, industry: 'saas' },
   ];
 
   let bestSignal: ClassifierSignal | null = null;
@@ -166,7 +222,7 @@ function classifyByHeuristics(title: string, h1: string, h2s: string[]): Classif
 
 async function classifyByHaiku(page: SanitizedPage): Promise<ClassifierSignal | null> {
   try {
-    const prompt = `Classify in one word: real_estate, hospitality, local_service, ecommerce, or unknown. Title: ${(page.title ?? '').slice(0, 100)} H1: ${(page.h1 ?? '').slice(0, 100)}`;
+    const prompt = `Classify in one word: real_estate, hospitality, local_service, ecommerce, healthcare, legal_service, restaurant, saas, or unknown. Title: ${(page.title ?? '').slice(0, 100)} H1: ${(page.h1 ?? '').slice(0, 100)}`;
 
     const response = await haikuClient.messages.create({
       model: HAIKU_MODEL,
@@ -178,7 +234,11 @@ async function classifyByHaiku(page: SanitizedPage): Promise<ClassifierSignal | 
     if (!textBlock || textBlock.type !== 'text') return null;
 
     const raw = textBlock.text.trim().toLowerCase();
-    const validIndustries: Industry[] = ['real_estate', 'hospitality', 'local_service', 'ecommerce', 'unknown'];
+    const validIndustries: Industry[] = [
+      'real_estate', 'hospitality', 'local_service', 'ecommerce',
+      'healthcare', 'legal_service', 'restaurant', 'saas',
+      'unknown',
+    ];
 
     for (const industry of validIndustries) {
       if (raw.includes(industry)) {
