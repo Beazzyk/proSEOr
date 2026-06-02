@@ -29,6 +29,7 @@
 - [x] **Phase 11: Why Competitors Outrank You** — Side-by-side comparison table (word count, FAQ, local keywords, schema, alt text) with AI-generated conclusion replacing raw Competitor Landscape (completed 2026-06-02)
 - [ ] **Phase 12: Content Gap Analysis** — Claude compares competitor body topics vs user page; surfaces "Missing Topics" list with potential impact rating
 - [x] **Phase 13: Industry Intelligence v2** — Expand vertical coverage (healthcare, legal, restaurant, saas); deepen playbooks with industry-specific benchmarks and ranking signals (completed 2026-06-02)
+- [ ] **Phase 14: Industry Intelligence v3** — Complete vertical coverage: add education and finance playbooks (stubs already in types.ts), plus subtype-aware branching within local_service (dental, plumbing, salon distinct from generic local_service)
 
 ---
 
@@ -171,6 +172,15 @@ Plans:
 - [x] 12-01-PLAN.md — content-gap module (types, callClaudeForGapAnalysis, buildGapPrompt), bodySnippet capture in competitor module, Step 4d pipeline wiring, unit tests
 - [x] 12-02-PLAN.md — ContentGapPanel Server Component + wire into analysis results page below WhyCompetitorsPanel
 
+### Phase 14: Industry Intelligence v3
+**Goal:** Complete vertical coverage by implementing full playbooks for the `education` and `finance` industry stubs already present in `types.ts`, and introduce subtype-aware branching within `local_service` so that a dental clinic, a plumber, and a hair salon each receive distinct playbooks rather than the same generic `local_service` recommendations.
+**Key outputs:** 2 new top-level playbooks (education, finance), updated subtype dispatch in local_service playbook, expanded entity extraction for all new subtypes, updated detect.ts SCHEMA_INDUSTRY_MAP and keyword arrays
+**Depends on:** Phase 13
+**Requirements:** VERT-21, VERT-22, VERT-23
+**Plans:** TBD
+
+---
+
 ### Phase 13: Industry Intelligence v2 ✓ Complete (2026-06-02)
 **Goal:** Expand vertical coverage beyond the 4 existing industries (real_estate, hospitality, local_service, ecommerce) to include healthcare, legal, restaurant, and saas. Deepen playbooks with industry-specific ranking benchmarks, required content elements, and local SEO signals unique to each vertical.
 **Key outputs:** 4 new industry playbooks, expanded entity extraction, industry-specific benchmark data in AI Action Plan
@@ -203,3 +213,4 @@ Plans:
 | 11. Why Competitors Outrank You | Complete | 2026-06-02 |
 | 12. Content Gap Analysis | Complete | 2026-06-02 |
 | 13. Industry Intelligence v2 | Complete | 2026-06-02 |
+| 14. Industry Intelligence v3 | Planned | - |
