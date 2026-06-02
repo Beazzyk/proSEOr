@@ -6,6 +6,10 @@ import type {
   HospitalityEntities,
   LocalServiceEntities,
   EcommerceEntities,
+  HealthcareEntities,
+  LegalServiceEntities,
+  RestaurantEntities,
+  SaasEntities,
 } from './types';
 
 export const KNOWN_CITIES = [
@@ -169,6 +173,67 @@ function extractEcommerceEntities(text: string, structuredDataTypes: string[]): 
   return result;
 }
 
+function extractHealthcareEntities(text: string): HealthcareEntities {
+  const city = extractCityFromText(text);
+  const district = extractDistrictFromText(text);
+  const HEALTHCARE_SPECIALIZATIONS = [
+    'ortopeda', 'kardiolog', 'ginekolog', 'pediatra', 'chirurg', 'neurolog',
+    'dermatolog', 'dentysta', 'stomatolog', 'okulista', 'urolog', 'psychiatra',
+  ];
+  const lowerText = text.toLowerCase();
+  const specialization = HEALTHCARE_SPECIALIZATIONS.find((s) => lowerText.includes(s));
+  return {
+    ...(city ? { city } : {}),
+    ...(district ? { district } : {}),
+    ...(specialization ? { specialization } : {}),
+  };
+}
+
+function extractLegalServiceEntities(text: string): LegalServiceEntities {
+  const city = extractCityFromText(text);
+  const district = extractDistrictFromText(text);
+  const PRACTICE_AREAS = [
+    'prawo rodzinne', 'prawo nieruchomości', 'prawo karne', 'prawo cywilne',
+    'prawo pracy', 'prawo handlowe', 'prawo podatkowe', 'odszkodowania',
+  ];
+  const lowerText = text.toLowerCase();
+  const practiceArea = PRACTICE_AREAS.find((a) => lowerText.includes(a));
+  return {
+    ...(city ? { city } : {}),
+    ...(district ? { district } : {}),
+    ...(practiceArea ? { practiceArea } : {}),
+  };
+}
+
+function extractRestaurantEntities(text: string): RestaurantEntities {
+  const city = extractCityFromText(text);
+  const district = extractDistrictFromText(text);
+  const CUISINE_TYPES = [
+    'włoska', 'japońska', 'polska', 'francuska', 'azjatycka', 'indyjska',
+    'meksykańska', 'grecka', 'chińska', 'tajska', 'sushi', 'pizza',
+  ];
+  const lowerText = text.toLowerCase();
+  const cuisineType = CUISINE_TYPES.find((c) => lowerText.includes(c));
+  return {
+    ...(city ? { city } : {}),
+    ...(district ? { district } : {}),
+    ...(cuisineType ? { cuisineType } : {}),
+  };
+}
+
+function extractSaasEntities(text: string): SaasEntities {
+  // SaaS products are NOT location-bound — no city or district extraction (per D-10, localSeoRequired: false)
+  const PRICING_MODELS = ['freemium', 'monthly', 'annual', 'enterprise', 'pay-as-you-go'];
+  const TARGET_AUDIENCES = ['smb', 'enterprise', 'developers', 'startups', 'teams'];
+  const lowerText = text.toLowerCase();
+  const pricingModel = PRICING_MODELS.find((m) => lowerText.includes(m));
+  const targetAudience = TARGET_AUDIENCES.find((a) => lowerText.includes(a));
+  return {
+    ...(pricingModel ? { pricingModel } : {}),
+    ...(targetAudience ? { targetAudience } : {}),
+  };
+}
+
 export function extractEntities(page: SanitizedPage, industry: Industry): VerticalEntities {
   const text = `${page.title ?? ''} ${page.h1 ?? ''} ${(page.h2s ?? []).join(' ')} ${(page.bodyText ?? '').slice(0, 2000)}`;
 
@@ -181,6 +246,14 @@ export function extractEntities(page: SanitizedPage, industry: Industry): Vertic
       return extractLocalServiceEntities(text);
     case 'ecommerce':
       return extractEcommerceEntities(text, page.structuredDataTypes);
+    case 'healthcare':
+      return extractHealthcareEntities(text);
+    case 'legal_service':
+      return extractLegalServiceEntities(text);
+    case 'restaurant':
+      return extractRestaurantEntities(text);
+    case 'saas':
+      return extractSaasEntities(text);
     default:
       return {};
   }
