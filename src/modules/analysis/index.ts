@@ -156,7 +156,7 @@ export async function runAnalysis(url: string, userId: string, targetKeyword?: s
       competitorComparison = computeCompetitorComparison(scraped, competitorData, industryResult);
       comparisonInsight = await callClaudeForComparison(competitorComparison, industryResult);
     } catch (err) {
-      console.error('[analysis] Competitor comparison failed:', err instanceof Error ? err.name : 'unknown');
+      console.error('[analysis] Competitor comparison failed:', err instanceof Error ? err.message : err);
     }
   }
 
