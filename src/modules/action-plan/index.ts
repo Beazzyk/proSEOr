@@ -3,6 +3,7 @@ import { ActionPlanSchema, type ActionPlan } from './types';
 import { AiOutputError } from '../ai/types';
 import type { FullAnalysisResult } from '../analysis/types';
 import { loadPlaybook } from '../vertical/detect';
+import { LOCAL_SERVICE_SUBTYPES } from '../vertical/playbooks/local-service';
 
 export { computeKeywordPriorities } from './priority';
 export type { ActionPlan, ActionPlanAction } from './types';
@@ -123,7 +124,13 @@ export function buildActionPlanPrompt(result: FullAnalysisResult): string {
   // Industry context — system-detected (outside fence)
   if (result.industryResult && result.industryResult.industry !== 'unknown') {
     lines.push(`## Industry: ${result.industryResult.industry} (confidence: ${result.industryResult.confidence.toFixed(2)})`);
-    const playbook = loadPlaybook(result.industryResult.industry);
+    // Subtype-aware playbook resolution (D-08): prefer subtype-specific playbook for local_service
+    const subtype = result.industryResult.subtype;
+    const subtypePlaybook =
+      result.industryResult.industry === 'local_service' && subtype
+        ? LOCAL_SERVICE_SUBTYPES[subtype] ?? null
+        : null;
+    const playbook = subtypePlaybook ?? loadPlaybook(result.industryResult.industry);
     if (playbook?.benchmarks) {
       const b = playbook.benchmarks;
       lines.push('Industry benchmarks (what top-ranking pages in this vertical typically have):');

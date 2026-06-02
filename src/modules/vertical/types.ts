@@ -7,8 +7,8 @@ export type Industry =
   | 'legal_service'
   | 'restaurant'
   | 'saas'
-  | 'education' // stub — no playbook in Phase 13
-  | 'finance' // stub — no playbook in Phase 13
+  | 'education'
+  | 'finance'
   | 'unknown';
 
 export type KeywordSource = 'gsc_direct' | 'gsc_semantic' | 'industry_pattern' | 'inferred';
@@ -79,6 +79,21 @@ export interface SaasEntities {
   targetAudience?: string;
 }
 
+export interface EducationEntities {
+  city?: string;
+  district?: string;
+  subjectArea?: string;
+  level?: string;
+  accreditation?: string;
+}
+
+export interface FinanceEntities {
+  city?: string;
+  district?: string;
+  serviceType?: string;
+  licenseNumber?: string;
+}
+
 export type VerticalEntities =
   | RealEstateEntities
   | HospitalityEntities
@@ -88,6 +103,8 @@ export type VerticalEntities =
   | LegalServiceEntities
   | RestaurantEntities
   | SaasEntities
+  | EducationEntities
+  | FinanceEntities
   | Record<string, never>;
 
 export interface IndustryResult {
