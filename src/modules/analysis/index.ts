@@ -172,7 +172,7 @@ export async function runAnalysis(url: string, userId: string, targetKeyword?: s
     try {
       contentGapAnalysis = await callClaudeForGapAnalysis(scraped, competitorData, industryResult);
     } catch (err) {
-      console.error('[analysis] Content gap analysis failed:', err instanceof Error ? err.name : err);
+      console.error('[analysis] Content gap analysis failed:', err instanceof Error ? err.name : String(err));
     }
   }
 
