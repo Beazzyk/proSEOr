@@ -6,6 +6,7 @@ import type { CompetitorData } from '../competitor/types';
 import type { ContentGeneratorOutput } from '../content-generator/types';
 import type { ActionPlan } from '../action-plan/types';
 import type { ComparisonInsight, CompetitorComparison } from '../comparison-insight/types';
+import type { ContentGapAnalysis } from '../content-gap/types';
 
 export type { AnalysisResult } from '../analyzer/types';
 export type { AiRecommendations } from '../ai/types';
@@ -30,5 +31,6 @@ export interface FullAnalysisResult {
   actionPlan?: ActionPlan;
   comparisonInsight?: ComparisonInsight;
   competitorComparison?: CompetitorComparison;
+  contentGapAnalysis?: ContentGapAnalysis;
   createdAt: string;
 }

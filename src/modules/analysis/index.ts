@@ -9,6 +9,8 @@ import { computeKeywordPriorities, callClaudeForActionPlan } from '../action-pla
 import type { ActionPlan } from '../action-plan/types';
 import { computeCompetitorComparison, callClaudeForComparison } from '../comparison-insight/index';
 import type { ComparisonInsight, CompetitorComparison } from '../comparison-insight/types';
+import { callClaudeForGapAnalysis } from '../content-gap/index';
+import type { ContentGapAnalysis } from '../content-gap/types';
 import type { FullAnalysisResult } from './types';
 import type { AiRecommendations } from '../ai/types';
 import type { GoogleAnalyticsData } from '../google/types';
@@ -160,6 +162,20 @@ export async function runAnalysis(url: string, userId: string, targetKeyword?: s
     }
   }
 
+  // Step 4d: Content gap analysis (non-fatal — failure must not break analysis)
+  let contentGapAnalysis: ContentGapAnalysis | undefined;
+  if (
+    competitorData &&
+    competitorData.competitors.length > 0 &&
+    competitorData.competitors.some((c) => c.bodySnippet)
+  ) {
+    try {
+      contentGapAnalysis = await callClaudeForGapAnalysis(scraped, competitorData, industryResult);
+    } catch (err) {
+      console.error('[analysis] Content gap analysis failed:', err instanceof Error ? err.name : err);
+    }
+  }
+
   // Step 5: Persist to database
   const supabase = await createClient();
   const resultPayload = {
@@ -180,6 +196,7 @@ export async function runAnalysis(url: string, userId: string, targetKeyword?: s
     ...(actionPlan ? { actionPlan } : {}),
     ...(comparisonInsight ? { comparisonInsight } : {}),
     ...(competitorComparison ? { competitorComparison } : {}),
+    ...(contentGapAnalysis ? { contentGapAnalysis } : {}),
   };
 
   const { data, error } = await supabase
