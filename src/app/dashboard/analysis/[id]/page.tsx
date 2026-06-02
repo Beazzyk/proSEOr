@@ -12,6 +12,7 @@ import { CopyWpGuideButton } from '@/components/copy-wp-guide-button';
 import { GoogleDataPanel } from '@/components/google-data-panel';
 import { KeywordProposals } from '@/components/keyword-proposals';
 import { WhyCompetitorsPanel } from '@/components/why-competitors-panel';
+import { ContentGapPanel } from '@/components/content-gap-panel';
 import { ContentGeneratorPanel } from '@/components/content-generator-panel';
 import { ActionPlanPanel } from '@/components/action-plan-panel';
 import type { GoogleAnalyticsData } from '@/modules/google/types';
@@ -349,6 +350,17 @@ export default async function AnalysisResultPage({ params }: PageProps) {
                   competitorComparison={result.competitorComparison}
                   comparisonInsight={result.comparisonInsight}
                 />
+              </div>
+            )}
+
+            {/* Content Gap Analysis */}
+            {result.contentGapAnalysis && result.contentGapAnalysis.topics.length > 0 && (
+              <div>
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="text-[13px] font-semibold text-zinc-100">Content Gap Analysis</div>
+                  <div className="flex-1 h-px bg-white/[0.05]" />
+                </div>
+                <ContentGapPanel contentGapAnalysis={result.contentGapAnalysis} />
               </div>
             )}
 
