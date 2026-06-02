@@ -370,7 +370,7 @@ export async function detectIndustry(
       return {
         industry: 'unknown',
         confidence: finalBest?.confidence ?? 0,
-        detectedEntities: finalBest ? extractEntities(page, finalBest.industry) : {},
+        detectedEntities: {},
         location: undefined,
       };
     }
