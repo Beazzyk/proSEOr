@@ -118,6 +118,12 @@
 - [x] **VERT-13**: System detects and handles `restaurant` industry with appropriate playbook (menu keywords, location signals, reservation and review schema)
 - [x] **VERT-14**: System detects and handles `saas` industry with appropriate playbook (feature keywords, comparison intent, trial/demo CTAs)
 
+### Industry Intelligence v3 (VERT-V3)
+
+- [x] **VERT-21**: System detects and handles `education` industry with full playbook (MEN certification trust signals, pedagogical credentials, local school and online course subtypes, benchmarks)
+- [x] **VERT-22**: System detects and handles `finance` industry with full playbook (YMYL signals, KNF license requirement, regulatory disclaimers, local financial services subtypes, benchmarks)
+- [x] **VERT-23**: System dispatches `local_service` pages to subtype-specific playbooks (dental, salon, plumbing) via keyword detection; falls back to generic LocalServicePlaybook for unrecognized subtypes
+
 ---
 
 ## Out of Scope

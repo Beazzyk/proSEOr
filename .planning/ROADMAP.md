@@ -29,7 +29,7 @@
 - [x] **Phase 11: Why Competitors Outrank You** — Side-by-side comparison table (word count, FAQ, local keywords, schema, alt text) with AI-generated conclusion replacing raw Competitor Landscape (completed 2026-06-02)
 - [ ] **Phase 12: Content Gap Analysis** — Claude compares competitor body topics vs user page; surfaces "Missing Topics" list with potential impact rating
 - [x] **Phase 13: Industry Intelligence v2** — Expand vertical coverage (healthcare, legal, restaurant, saas); deepen playbooks with industry-specific benchmarks and ranking signals (completed 2026-06-02)
-- [ ] **Phase 14: Industry Intelligence v3** — Complete vertical coverage: add education and finance playbooks (stubs already in types.ts), plus subtype-aware branching within local_service (dental, plumbing, salon distinct from generic local_service)
+- [x] **Phase 14: Industry Intelligence v3** — Complete vertical coverage: education and finance playbooks, local_service subtype dispatch (dental/salon/plumbing), entity extractors for new industries (completed 2026-06-03)
 
 ---
 
