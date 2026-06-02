@@ -7,6 +7,7 @@ import type { GoogleAnalyticsData } from '../google/types';
 import type { IndustryResult } from '../vertical/types';
 import type { CompetitorData } from '../competitor/types';
 import { loadPlaybook } from '../vertical/detect';
+import { LOCAL_SERVICE_SUBTYPES } from '../vertical/playbooks/local-service';
 
 export type { AiRecommendations } from './types';
 export { AiOutputError } from './types';
@@ -367,7 +368,11 @@ function buildIndustrySection(industryResult?: IndustryResult): string {
     }
   }
 
-  const playbook = loadPlaybook(industryResult.industry);
+  const subtype = industryResult.subtype;
+  const playbook =
+    industryResult.industry === 'local_service' && subtype && LOCAL_SERVICE_SUBTYPES[subtype]
+      ? LOCAL_SERVICE_SUBTYPES[subtype]
+      : loadPlaybook(industryResult.industry);
   if (playbook) {
     lines.push('\nIndustry focus areas (from playbook):');
     if (playbook.signals.required.length > 0) {

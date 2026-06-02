@@ -124,6 +124,13 @@ export function buildActionPlanPrompt(result: FullAnalysisResult): string {
   // Industry context — system-detected (outside fence)
   if (result.industryResult && result.industryResult.industry !== 'unknown') {
     lines.push(`## Industry: ${result.industryResult.industry} (confidence: ${result.industryResult.confidence.toFixed(2)})`);
+
+    const entities = result.industryResult.detectedEntities as Record<string, unknown>;
+    const entityPairs = Object.entries(entities).filter(([, v]) => v !== undefined && v !== null && v !== '');
+    if (entityPairs.length > 0) {
+      lines.push(`Detected: ${entityPairs.map(([k, v]) => `${k}=${String(v)}`).join(', ')}`);
+    }
+
     // Subtype-aware playbook resolution (D-08): prefer subtype-specific playbook for local_service
     const subtype = result.industryResult.subtype;
     const subtypePlaybook =
