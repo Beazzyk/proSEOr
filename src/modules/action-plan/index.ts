@@ -114,7 +114,7 @@ export function buildActionPlanPrompt(result: FullAnalysisResult): string {
   if (result.recommendations.keywordProposals.length > 0) {
     lines.push('## Keyword proposals (already prioritized)');
     result.recommendations.keywordProposals.forEach((kp) => {
-      const pri = 'priority' in kp ? ` [${(kp as { priority?: string }).priority ?? ''}]` : '';
+      const pri = kp.priority ? ` [${kp.priority}]` : '';
       lines.push(`- "${kp.keyword}" (${kp.difficulty} difficulty${pri}): ${kp.rationale}`);
     });
     lines.push('');
