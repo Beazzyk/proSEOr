@@ -5,6 +5,7 @@ import type { IndustryResult } from '../vertical/types';
 import type { CompetitorData } from '../competitor/types';
 import type { ContentGeneratorOutput } from '../content-generator/types';
 import type { ActionPlan } from '../action-plan/types';
+import type { ComparisonInsight, CompetitorComparison } from '../comparison-insight/types';
 
 export type { AnalysisResult } from '../analyzer/types';
 export type { AiRecommendations } from '../ai/types';
@@ -27,5 +28,7 @@ export interface FullAnalysisResult {
   competitorData?: CompetitorData;
   generatedContent?: ContentGeneratorOutput;
   actionPlan?: ActionPlan;
+  comparisonInsight?: ComparisonInsight;
+  competitorComparison?: CompetitorComparison;
   createdAt: string;
 }

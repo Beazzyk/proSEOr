@@ -7,6 +7,8 @@ import { detectIndustry } from '../vertical/index';
 import { fetchCompetitorData } from '../competitor/index';
 import { computeKeywordPriorities, callClaudeForActionPlan } from '../action-plan/index';
 import type { ActionPlan } from '../action-plan/types';
+import { computeCompetitorComparison, callClaudeForComparison } from '../comparison-insight/index';
+import type { ComparisonInsight, CompetitorComparison } from '../comparison-insight/types';
 import type { FullAnalysisResult } from './types';
 import type { AiRecommendations } from '../ai/types';
 import type { GoogleAnalyticsData } from '../google/types';
@@ -146,6 +148,18 @@ export async function runAnalysis(url: string, userId: string, targetKeyword?: s
     console.error('[analysis] Action plan call failed:', err instanceof Error ? err.message : err);
   }
 
+  // Step 4c: Competitor comparison insight (non-fatal — failure must not break analysis)
+  let comparisonInsight: ComparisonInsight | undefined;
+  let competitorComparison: CompetitorComparison | undefined;
+  if (competitorData && competitorData.competitors.length > 0) {
+    try {
+      competitorComparison = computeCompetitorComparison(scraped, competitorData, industryResult);
+      comparisonInsight = await callClaudeForComparison(competitorComparison, industryResult);
+    } catch (err) {
+      console.error('[analysis] Competitor comparison failed:', err instanceof Error ? err.name : 'unknown');
+    }
+  }
+
   // Step 5: Persist to database
   const supabase = await createClient();
   const resultPayload = {
@@ -164,6 +178,8 @@ export async function runAnalysis(url: string, userId: string, targetKeyword?: s
     ...(industryResult ? { industryResult } : {}),
     ...(competitorData ? { competitorData } : {}),
     ...(actionPlan ? { actionPlan } : {}),
+    ...(comparisonInsight ? { comparisonInsight } : {}),
+    ...(competitorComparison ? { competitorComparison } : {}),
   };
 
   const { data, error } = await supabase
