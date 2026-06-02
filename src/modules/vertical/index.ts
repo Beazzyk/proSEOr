@@ -10,4 +10,8 @@ export type {
   HospitalityEntities,
   LocalServiceEntities,
   EcommerceEntities,
+  HealthcareEntities,
+  LegalServiceEntities,
+  RestaurantEntities,
+  SaasEntities,
 } from './types';

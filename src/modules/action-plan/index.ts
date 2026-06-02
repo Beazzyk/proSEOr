@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { ActionPlanSchema, type ActionPlan } from './types';
 import { AiOutputError } from '../ai/types';
 import type { FullAnalysisResult } from '../analysis/types';
+import { loadPlaybook } from '../vertical/detect';
 
 export { computeKeywordPriorities } from './priority';
 export type { ActionPlan, ActionPlanAction } from './types';
@@ -122,6 +123,17 @@ export function buildActionPlanPrompt(result: FullAnalysisResult): string {
   // Industry context — system-detected (outside fence)
   if (result.industryResult && result.industryResult.industry !== 'unknown') {
     lines.push(`## Industry: ${result.industryResult.industry} (confidence: ${result.industryResult.confidence.toFixed(2)})`);
+    const playbook = loadPlaybook(result.industryResult.industry);
+    if (playbook?.benchmarks) {
+      const b = playbook.benchmarks;
+      lines.push('Industry benchmarks (what top-ranking pages in this vertical typically have):');
+      lines.push(`- Typical word count: ${b.avgWordCount} words`);
+      lines.push(`- FAQ section: ${b.avgFaqCount} questions`);
+      lines.push(`- Typical H2 count: ${b.avgH2Count} sections`);
+      if (b.localSeoRequired) {
+        lines.push(`- Local SEO focus: ${b.localSeoRequired}`);
+      }
+    }
     lines.push('');
   }
 
