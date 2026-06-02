@@ -30,4 +30,10 @@ export const LocalServicePlaybook: IndustryPlaybook = {
     'Czy {serviceType} przyjmuje bez umówienia?',
     'Jak dojechać do {serviceType} w {district}?',
   ],
+  benchmarks: {
+    avgWordCount: 1000,
+    avgFaqCount: 5,
+    avgH2Count: 4,
+    localSeoRequired: 'district + city',
+  },
 };
