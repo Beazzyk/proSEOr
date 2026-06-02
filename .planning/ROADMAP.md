@@ -176,6 +176,10 @@ Plans:
 **Key outputs:** 4 new industry playbooks, expanded entity extraction, industry-specific benchmark data in AI Action Plan
 **Depends on:** Phase 9
 **Requirements:** VERT-11, VERT-12, VERT-13, VERT-14
+**Plans:** 2 plans
+Plans:
+- [ ] 13-01-PLAN.md — Wave 0 test stubs, types.ts extensions, 4 playbook files, detect.ts extensions (SCHEMA_INDUSTRY_MAP, URL slugs, keyword dicts, PLAYBOOK_MAP, Haiku prompt)
+- [ ] 13-02-PLAN.md — entities.ts (4 new extraction functions + switch cases), index.ts re-exports, action-plan/index.ts benchmark injection, full test suite green
 
 ---
 
