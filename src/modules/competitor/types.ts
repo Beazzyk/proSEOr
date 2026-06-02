@@ -14,6 +14,7 @@ export interface CompetitorSnapshot {
   imageAltCount?: number; // count of images with non-empty alt text
   h2Count?: number; // number of H2 headings (capped at 10 by scraper — use as relative signal only)
   localKeywordDensity?: number; // 0.0–100.0 — (location occurrences / wordCount) × 100
+  bodySnippet?: string; // New field (Phase 12) — sanitized plain text, ~2000 chars
 }
 
 export interface CompetitorData {

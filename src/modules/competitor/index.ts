@@ -419,6 +419,7 @@ export async function fetchCompetitorData(
         h2s: scraped.h2s.slice(0, 8).map((h) => trunc(sanitizeText(h), 500)),
         relevanceScore: result.relevanceScore,
         ...bodyMetrics,
+        bodySnippet: trunc(sanitizeText(scraped.bodyText), 2000),
       };
 
       competitors.push(snapshot);
