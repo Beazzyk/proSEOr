@@ -312,8 +312,8 @@ export async function detectIndustry(
     if (!finalBest || finalBest.confidence < 0.60) {
       return {
         industry: 'unknown',
-        confidence: 0,
-        detectedEntities: {},
+        confidence: finalBest?.confidence ?? 0,
+        detectedEntities: finalBest ? extractEntities(page, finalBest.industry) : {},
         location: undefined,
       };
     }
