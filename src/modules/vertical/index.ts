@@ -14,4 +14,6 @@ export type {
   LegalServiceEntities,
   RestaurantEntities,
   SaasEntities,
+  EducationEntities,
+  FinanceEntities,
 } from './types';

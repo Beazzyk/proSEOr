@@ -10,6 +10,8 @@ import type {
   LegalServiceEntities,
   RestaurantEntities,
   SaasEntities,
+  EducationEntities,
+  FinanceEntities,
 } from './types';
 
 export const KNOWN_CITIES = [
@@ -234,6 +236,63 @@ function extractSaasEntities(text: string): SaasEntities {
   };
 }
 
+function extractEducationEntities(text: string): EducationEntities {
+  const city = extractCityFromText(text);
+  const district = extractDistrictFromText(text);
+  const lowerText = text.toLowerCase();
+
+  // Subject area detection — D-02 scope: Polish education subjects
+  const SUBJECT_AREAS = [
+    'matematyka', 'język angielski', 'język polski', 'fizyka',
+    'chemia', 'biologia', 'historia', 'programowanie', 'informatyka',
+    'muzyka', 'sztuka', 'angielski', 'niemiecki', 'hiszpański',
+  ];
+  const subjectArea = SUBJECT_AREAS.find((s) => lowerText.includes(s));
+
+  // Education level detection
+  const LEVELS = [
+    'podstawowy', 'średni', 'zaawansowany', 'beginners', 'intermediate', 'advanced',
+    'liceum', 'podstawówka', 'matura', 'studia', 'przedszkole',
+  ];
+  const level = LEVELS.find((l) => lowerText.includes(l));
+
+  // Accreditation/certification detection — MEN and professional pedagogical credentials (D-02)
+  const accreditationMatch = /(?:akredytacja MEN|certyfikat MEN|MEN|certyfikowany kurs|uprawnienia pedagogiczne)/i.exec(text);
+  const accreditation = accreditationMatch?.[0];
+
+  return {
+    ...(city ? { city } : {}),
+    ...(district ? { district } : {}),
+    ...(subjectArea ? { subjectArea } : {}),
+    ...(level ? { level } : {}),
+    ...(accreditation ? { accreditation } : {}),
+  };
+}
+
+function extractFinanceEntities(text: string): FinanceEntities {
+  const city = extractCityFromText(text);
+  const district = extractDistrictFromText(text);
+  const lowerText = text.toLowerCase();
+
+  // Finance service type detection — D-04 scope: local financial services
+  const FINANCE_SERVICE_TYPES = [
+    'kredyty', 'księgowość', 'podatki', 'ubezpieczenia',
+    'doradztwo finansowe', 'hipoteka', 'pożyczki', 'leasing',
+  ];
+  const serviceType = FINANCE_SERVICE_TYPES.find((s) => lowerText.includes(s));
+
+  // KNF license number extraction — pattern: "KNF 12345" or "nr licencji 12345/2024" (D-05)
+  const licenseMatch = /(?:KNF|nr licencji|licencja nr)[:\s]*(\d[\d\/\-]+)/i.exec(text);
+  const licenseNumber = licenseMatch?.[1];
+
+  return {
+    ...(city ? { city } : {}),
+    ...(district ? { district } : {}),
+    ...(serviceType ? { serviceType } : {}),
+    ...(licenseNumber ? { licenseNumber } : {}),
+  };
+}
+
 export function extractEntities(page: SanitizedPage, industry: Industry): VerticalEntities {
   const text = `${page.title ?? ''} ${page.h1 ?? ''} ${(page.h2s ?? []).join(' ')} ${(page.bodyText ?? '').slice(0, 2000)}`;
 
@@ -254,6 +313,10 @@ export function extractEntities(page: SanitizedPage, industry: Industry): Vertic
       return extractRestaurantEntities(text);
     case 'saas':
       return extractSaasEntities(text);
+    case 'education':
+      return extractEducationEntities(text);
+    case 'finance':
+      return extractFinanceEntities(text);
     default:
       return {};
   }
