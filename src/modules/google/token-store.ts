@@ -26,7 +26,7 @@ export async function getValidAccessToken(userId: string): Promise<string | null
 
   try {
     const fresh = await refreshAccessToken(row.refresh_token as string);
-    await supabase
+    const { error: updateError } = await supabase
       .from('user_integrations')
       .update({
         access_token: fresh.accessToken,
@@ -35,15 +35,24 @@ export async function getValidAccessToken(userId: string): Promise<string | null
         updated_at: new Date().toISOString(),
       })
       .eq('user_id', userId);
+    if (updateError) {
+      console.error('[token-store] Failed to persist refreshed token:', updateError.message);
+    }
     return fresh.accessToken;
-  } catch {
+  } catch (err) {
+    // On invalid_grant the refresh token has been revoked/consumed — clear stale tokens
+    // so the user is prompted to reconnect rather than looping on broken credentials.
+    const msg = err instanceof Error ? err.message : '';
+    if (msg.includes('invalid_grant') || msg.includes('400')) {
+      await supabase.from('user_integrations').delete().eq('user_id', userId);
+    }
     return null;
   }
 }
 
 export async function saveTokens(userId: string, tokens: GoogleTokens): Promise<void> {
   const supabase = await createClient();
-  await supabase
+  const { error } = await supabase
     .from('user_integrations')
     .upsert({
       user_id: userId,
@@ -53,12 +62,20 @@ export async function saveTokens(userId: string, tokens: GoogleTokens): Promise<
       scopes: tokens.scopes,
       updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id' });
+
+  if (error) {
+    throw new Error(`Failed to save Google tokens: ${error.message}`);
+  }
 }
 
 export async function deleteTokens(userId: string): Promise<void> {
   const supabase = await createClient();
-  await supabase.from('user_integrations').delete().eq('user_id', userId);
-  await supabase.from('user_google_settings').delete().eq('user_id', userId);
+  const [r1, r2] = await Promise.all([
+    supabase.from('user_integrations').delete().eq('user_id', userId),
+    supabase.from('user_google_settings').delete().eq('user_id', userId),
+  ]);
+  if (r1.error) console.error('[token-store] Failed to delete user_integrations:', r1.error.message);
+  if (r2.error) console.error('[token-store] Failed to delete user_google_settings:', r2.error.message);
 }
 
 export async function isConnected(userId: string): Promise<boolean> {
