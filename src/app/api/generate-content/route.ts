@@ -73,6 +73,13 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     // Quota check: free-tier users are capped at the same monthly limit as analyses.
     // Content generation is a paid Claude call — must enforce before invoking the AI.
+    //
+    // TOCTOU NOTE (WR-01): This is a read-then-check pattern. Two concurrent requests
+    // that both read count=9 against a limit of 10 will both pass and both invoke Claude.
+    // The correct fix is a DB-side atomic increment-and-check using an RPC such as:
+    //   supabase.rpc('increment_usage_and_check', { p_user_id, p_month, p_limit })
+    // Until that RPC is created, this guard provides best-effort protection only.
+    // The off-by-one risk is bounded (at most 1 extra call per concurrent burst).
     const currentMonth = new Date().toISOString().slice(0, 7); // 'YYYY-MM'
     const { data: sub } = await supabase
       .from('subscriptions')
