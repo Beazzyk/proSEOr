@@ -1,4 +1,5 @@
 import type { SanitizedPage } from '../scraper/types';
+import { sanitizeText } from '../scraper/sanitize';
 import type {
   Industry,
   VerticalEntities,
@@ -165,8 +166,9 @@ function extractLocalServiceEntities(text: string): LocalServiceEntities {
 function extractEcommerceEntities(text: string, structuredDataTypes: string[]): EcommerceEntities {
   const result: EcommerceEntities = {};
 
-  // Product name from the combined text (first ~80 chars of title area)
-  const titlePart = text.slice(0, 120).trim();
+  // Product name from the combined text (first ~80 chars of title area).
+  // sanitizeText applied before storing — productName is interpolated into Claude prompts.
+  const titlePart = sanitizeText(text.slice(0, 120).trim());
   if (titlePart) result.productName = titlePart;
 
   // Extract price — Polish/Euro/USD currency patterns
