@@ -35,6 +35,7 @@ export async function exchangeCode(code: string): Promise<GoogleTokens> {
       redirect_uri: process.env.GOOGLE_REDIRECT_URI!,
       grant_type: 'authorization_code',
     }),
+    signal: AbortSignal.timeout(10_000),
   });
 
   if (!res.ok) {
@@ -67,6 +68,7 @@ export async function refreshAccessToken(refreshToken: string): Promise<GoogleTo
       client_secret: process.env.GOOGLE_CLIENT_SECRET!,
       grant_type: 'refresh_token',
     }),
+    signal: AbortSignal.timeout(10_000),
   });
 
   if (!res.ok) {
@@ -90,5 +92,10 @@ export async function refreshAccessToken(refreshToken: string): Promise<GoogleTo
 }
 
 export async function revokeToken(token: string): Promise<void> {
-  await fetch(`${GOOGLE_REVOKE_URL}?token=${encodeURIComponent(token)}`);
+  const res = await fetch(`${GOOGLE_REVOKE_URL}?token=${encodeURIComponent(token)}`);
+  if (!res.ok) {
+    // Non-fatal: user sees disconnect as successful, but the token may still be
+    // live at Google's side. Log so the issue is observable in monitoring.
+    console.warn(`[google/auth] Token revocation returned ${res.status} — token may still be active`);
+  }
 }
