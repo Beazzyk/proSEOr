@@ -1,7 +1,7 @@
 import { fetchAndParse, isScraperError } from '../scraper/index';
 import { analyzePage } from '../analyzer/index';
 import { callClaude } from '../ai/index';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { getValidAccessToken, fetchGscData, fetchGa4Data } from '../google/index';
 import { detectIndustry } from '../vertical/index';
 import { fetchCompetitorData } from '../competitor/index';
@@ -176,8 +176,8 @@ export async function runAnalysis(url: string, userId: string, targetKeyword?: s
     }
   }
 
-  // Step 5: Persist to database
-  const supabase = await createClient();
+  // Step 5: Persist to database — use service client to bypass RLS for server-side writes
+  const supabase = await createServiceClient();
   const resultPayload = {
     url,
     score: analysis.score,

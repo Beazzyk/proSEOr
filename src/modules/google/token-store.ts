@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { refreshAccessToken } from './auth';
 import type { GoogleTokens } from './types';
 
@@ -7,7 +7,7 @@ import type { GoogleTokens } from './types';
  * Returns null if the user has no integration or refresh fails.
  */
 export async function getValidAccessToken(userId: string): Promise<string | null> {
-  const supabase = await createClient();
+  const supabase = await createServiceClient();
 
   const { data: row } = await supabase
     .from('user_integrations')
@@ -51,7 +51,7 @@ export async function getValidAccessToken(userId: string): Promise<string | null
 }
 
 export async function saveTokens(userId: string, tokens: GoogleTokens): Promise<void> {
-  const supabase = await createClient();
+  const supabase = await createServiceClient();
   const { error } = await supabase
     .from('user_integrations')
     .upsert({
@@ -69,7 +69,7 @@ export async function saveTokens(userId: string, tokens: GoogleTokens): Promise<
 }
 
 export async function deleteTokens(userId: string): Promise<void> {
-  const supabase = await createClient();
+  const supabase = await createServiceClient();
   const [r1, r2] = await Promise.all([
     supabase.from('user_integrations').delete().eq('user_id', userId),
     supabase.from('user_google_settings').delete().eq('user_id', userId),
@@ -79,7 +79,7 @@ export async function deleteTokens(userId: string): Promise<void> {
 }
 
 export async function isConnected(userId: string): Promise<boolean> {
-  const supabase = await createClient();
+  const supabase = await createServiceClient();
   const { data } = await supabase
     .from('user_integrations')
     .select('user_id')

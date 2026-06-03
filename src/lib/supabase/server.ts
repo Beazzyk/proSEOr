@@ -26,3 +26,26 @@ export async function createClient() {
     }
   );
 }
+
+/**
+ * Service-role client — bypasses RLS for trusted server-side writes.
+ * Uses SUPABASE_SERVICE_ROLE_KEY (server-only, never NEXT_PUBLIC_).
+ * Use for: analysis persistence, token writes, usage tracking, ownership-checked writes.
+ */
+export async function createServiceClient() {
+  const cookieStore = await cookies();
+
+  return createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        // Service role client does not manage session cookies
+        setAll() {},
+      },
+    }
+  );
+}
