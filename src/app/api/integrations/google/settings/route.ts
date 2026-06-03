@@ -6,9 +6,18 @@ import { createClient } from '@/lib/supabase/server';
 export const runtime = 'nodejs';
 
 const BodySchema = z.object({
-  gscSiteUrl: z.string().nullable().optional(),
-  ga4PropertyId: z.string().nullable().optional(),
-  ga4PropertyName: z.string().nullable().optional(),
+  gscSiteUrl: z.string()
+    .refine(
+      (v) => v === null || v === undefined || /^(https?:\/\/|sc-domain:)/.test(v),
+      'gscSiteUrl must start with https://, http://, or sc-domain:',
+    )
+    .nullable()
+    .optional(),
+  ga4PropertyId: z.string()
+    .regex(/^properties\/\d+$/, 'Invalid GA4 property ID format — expected properties/123456789')
+    .nullable()
+    .optional(),
+  ga4PropertyName: z.string().max(200).nullable().optional(),
 });
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
@@ -19,7 +28,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   if (!parsed.success) return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
 
   const supabase = await createClient();
-  await supabase
+  const { error } = await supabase
     .from('user_google_settings')
     .upsert({
       user_id: user.id,
@@ -28,6 +37,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ga4_property_name: parsed.data.ga4PropertyName ?? null,
       updated_at: new Date().toISOString(),
     }, { onConflict: 'user_id' });
+
+  if (error) {
+    console.error('[google/settings] upsert failed:', error.message);
+    return NextResponse.json({ error: 'Failed to save settings.' }, { status: 500 });
+  }
 
   return NextResponse.json({ ok: true });
 }
