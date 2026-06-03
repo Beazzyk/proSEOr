@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import { ArrowRight, BarChart3, TrendingUp, AlertCircle, CalendarDays, Plus } from 'lucide-react';
 import { requireAuth } from '@/modules/auth/index';
 import { createClient } from '@/lib/supabase/server';

@@ -115,12 +115,10 @@ export function AnalyzeForm() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [currentUrl, setCurrentUrl] = useState('');
 
-  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<FormValues>({
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(FormSchema),
     defaultValues: { url: '', targetKeyword: '' },
   });
-
-  const urlValue = watch('url');
 
   async function onSubmit(values: FormValues) {
     setCurrentUrl(values.url);

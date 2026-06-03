@@ -1,4 +1,4 @@
-import { createClient, createServiceClient } from '@/lib/supabase/server';
+import { createServiceClient } from '@/lib/supabase/server';
 import { refreshAccessToken } from './auth';
 import type { GoogleTokens } from './types';
 

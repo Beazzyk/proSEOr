@@ -87,7 +87,7 @@ export async function runAnalysis(url: string, userId: string, targetKeyword?: s
   // Step 3a: Detect industry vertical (non-fatal — unknown industry is a valid result)
   let industryResult: IndustryResult | undefined;
   try {
-    industryResult = await detectIndustry(scraped, analysis);
+    industryResult = await detectIndustry(scraped);
   } catch (err) {
     console.error('[analysis] Industry detection failed:', err instanceof Error ? err.message : err);
   }

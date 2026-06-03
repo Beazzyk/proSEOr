@@ -1,6 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { SanitizedPage } from '../scraper/types';
-import type { AnalysisResult } from '../analyzer/types';
 import type { Industry, IndustryResult, IndustryPlaybook } from './types';
 import { extractEntities } from './entities';
 import { RealEstatePlaybook } from './playbooks/real-estate';
@@ -324,7 +323,6 @@ Reply with exactly one word from: real_estate, hospitality, local_service, ecomm
 
 export async function detectIndustry(
   page: SanitizedPage,
-  _analysis?: AnalysisResult,
 ): Promise<IndustryResult> {
   try {
     const signals: ClassifierSignal[] = [];

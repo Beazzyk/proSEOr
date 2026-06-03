@@ -17,7 +17,6 @@ import { ContentGeneratorPanel } from '@/components/content-generator-panel';
 import { ActionPlanPanel } from '@/components/action-plan-panel';
 import type { GoogleAnalyticsData } from '@/modules/google/types';
 import type { ContentGeneratorOutput } from '@/modules/content-generator/types';
-import type { ActionPlan } from '@/modules/action-plan/types';
 
 interface PageProps {
   params: Promise<{ id: string }>;

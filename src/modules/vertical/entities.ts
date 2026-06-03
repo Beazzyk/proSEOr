@@ -163,7 +163,7 @@ function extractLocalServiceEntities(text: string): LocalServiceEntities {
   return result;
 }
 
-function extractEcommerceEntities(text: string, structuredDataTypes: string[]): EcommerceEntities {
+function extractEcommerceEntities(text: string): EcommerceEntities {
   const result: EcommerceEntities = {};
 
   // Product name from the combined text (first ~80 chars of title area).
@@ -307,7 +307,7 @@ export function extractEntities(page: SanitizedPage, industry: Industry): Vertic
     case 'local_service':
       return extractLocalServiceEntities(text);
     case 'ecommerce':
-      return extractEcommerceEntities(text, page.structuredDataTypes);
+      return extractEcommerceEntities(text);
     case 'healthcare':
       return extractHealthcareEntities(text);
     case 'legal_service':

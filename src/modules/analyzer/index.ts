@@ -1,7 +1,7 @@
 import type { SanitizedPage } from '../scraper/types';
 import type { AnalysisResult, CategoryScores } from './types';
 import { detectIssues } from './issues';
-import { inferKeyword, inferKeywords, countKeywordOccurrences } from './keywords';
+import { inferKeywords, countKeywordOccurrences } from './keywords';
 
 export type { AnalysisResult, CategoryScores, Issue, IssueSeverity, ExtractedElements } from './types';
 

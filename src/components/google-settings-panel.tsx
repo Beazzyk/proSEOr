@@ -33,7 +33,6 @@ export function GoogleSettingsPanel({ isConnected, connectedAt, gscSiteUrl, ga4P
 
   useEffect(() => {
     if (isConnected) loadSites();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isConnected]);
 
   async function loadSites() {

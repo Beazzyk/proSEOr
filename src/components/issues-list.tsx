@@ -14,12 +14,6 @@ const SEVERITY_CONFIG: Record<Issue['severity'], { label: string; icon: typeof X
   Info:     { label: 'Information', icon: Info,          cls: 'text-sky-400' },
 };
 
-const ITEM_STYLES: Record<Issue['severity'], string> = {
-  Critical: 'bg-rose-500/10 border-rose-500/15 text-rose-300',
-  Warning:  'bg-amber-500/10 border-amber-500/15 text-amber-300',
-  Info:     'bg-sky-500/10 border-sky-500/15 text-sky-300',
-};
-
 export function IssuesList({ issues }: IssuesListProps) {
   if (issues.length === 0) {
     return (

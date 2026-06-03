@@ -1,6 +1,6 @@
 'use client';
 
-import { TrendingUp, MousePointerClick, Eye, BarChart2, Clock, Users, Globe2 } from 'lucide-react';
+import { TrendingUp, MousePointerClick, Eye, BarChart2, Globe2 } from 'lucide-react';
 import type { GoogleAnalyticsData, GscQueryRow } from '@/modules/google/types';
 import { cn } from '@/lib/utils';
 
