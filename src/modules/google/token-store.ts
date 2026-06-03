@@ -43,8 +43,14 @@ export async function getValidAccessToken(userId: string): Promise<string | null
     // On invalid_grant the refresh token has been revoked/consumed — clear stale tokens
     // so the user is prompted to reconnect rather than looping on broken credentials.
     const msg = err instanceof Error ? err.message : '';
-    if (msg.includes('invalid_grant') || msg.includes('400')) {
-      await supabase.from('user_integrations').delete().eq('user_id', userId);
+    if (msg.includes('invalid_grant')) {
+      const { error: deleteError } = await supabase
+        .from('user_integrations')
+        .delete()
+        .eq('user_id', userId);
+      if (deleteError) {
+        console.error('[token-store] Failed to clear stale tokens after invalid_grant:', deleteError.message);
+      }
     }
     return null;
   }

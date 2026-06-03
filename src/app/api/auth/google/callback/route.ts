@@ -29,12 +29,20 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
+  let tokens;
   try {
-    const tokens = await exchangeCode(code);
-    await saveTokens(user.id, tokens);
-    return NextResponse.redirect(new URL('/dashboard/settings?connected=1', request.url));
+    tokens = await exchangeCode(code);
   } catch (err) {
     console.error('[google/callback] token exchange failed:', err);
     return NextResponse.redirect(new URL('/dashboard/settings?error=token_exchange', request.url));
   }
+
+  try {
+    await saveTokens(user.id, tokens);
+  } catch (err) {
+    console.error('[google/callback] token storage failed:', err);
+    return NextResponse.redirect(new URL('/dashboard/settings?error=token_storage', request.url));
+  }
+
+  return NextResponse.redirect(new URL('/dashboard/settings?connected=1', request.url));
 }

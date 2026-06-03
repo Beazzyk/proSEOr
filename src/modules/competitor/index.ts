@@ -126,9 +126,10 @@ export function buildSerpQueries(
 // ── Helper 2: SSRF guard ───────────────────────────────────────────────────────
 
 // Covers all RFC-1918 private ranges, loopback, link-local (169.254.x.x / AWS metadata),
-// and IPv6-mapped IPv4 equivalents. Aligned with the blocklist in api/analyze/route.ts.
+// IPv6-mapped IPv4 equivalents, and IPv6 ULA ranges (fd00::/8, fc00::/8).
+// Note: WHATWG URL.hostname returns '[::1]' (with brackets) for IPv6 — both forms covered.
 const PRIVATE_IP_RE =
-  /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|127\.|169\.254\.|::1$|\[::1\]$|::ffff:)/i;
+  /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|127\.|169\.254\.|::1$|\[::1\]$|::ffff:10\.|::ffff:192\.168\.|::ffff:127\.|::ffff:169\.254\.|fd[0-9a-f]{2}:|fc)/i;
 
 export function isSafeCompetitorUrl(url: string): boolean {
   try {

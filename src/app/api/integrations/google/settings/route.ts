@@ -8,9 +8,10 @@ export const runtime = 'nodejs';
 const BodySchema = z.object({
   gscSiteUrl: z.string()
     .refine(
-      (v) => v === null || v === undefined || /^(https?:\/\/|sc-domain:)/.test(v),
+      (v) => v === '' || /^(https?:\/\/|sc-domain:)/.test(v),
       'gscSiteUrl must start with https://, http://, or sc-domain:',
     )
+    .transform((v) => v === '' ? null : v)
     .nullable()
     .optional(),
   ga4PropertyId: z.string()
