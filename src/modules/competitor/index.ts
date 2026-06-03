@@ -125,6 +125,11 @@ export function buildSerpQueries(
 
 // ── Helper 2: SSRF guard ───────────────────────────────────────────────────────
 
+// Covers all RFC-1918 private ranges, loopback, link-local (169.254.x.x / AWS metadata),
+// and IPv6-mapped IPv4 equivalents. Aligned with the blocklist in api/analyze/route.ts.
+const PRIVATE_IP_RE =
+  /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|127\.|169\.254\.|::1$|::ffff:)/i;
+
 export function isSafeCompetitorUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
@@ -132,34 +137,8 @@ export function isSafeCompetitorUrl(url: string): boolean {
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
 
     const host = parsed.hostname.toLowerCase();
-    if (
-      host === '' ||             // empty hostname (e.g. file:///etc/hosts parses to hostname='')
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host === '::1' ||
-      host === '[::1]' ||
-      host === '0.0.0.0' ||     // non-routable meta-address; maps to loopback on some systems
-      host.startsWith('192.168.') ||
-      host.startsWith('10.') ||
-      host.startsWith('172.16.') ||
-      host.startsWith('172.17.') ||
-      host.startsWith('172.18.') ||
-      host.startsWith('172.19.') ||
-      host.startsWith('172.20.') ||
-      host.startsWith('172.21.') ||
-      host.startsWith('172.22.') ||
-      host.startsWith('172.23.') ||
-      host.startsWith('172.24.') ||
-      host.startsWith('172.25.') ||
-      host.startsWith('172.26.') ||
-      host.startsWith('172.27.') ||
-      host.startsWith('172.28.') ||
-      host.startsWith('172.29.') ||
-      host.startsWith('172.30.') ||
-      host.startsWith('172.31.')
-    ) {
-      return false;
-    }
+    if (!host || host === 'localhost' || host === '0.0.0.0') return false;
+    if (PRIVATE_IP_RE.test(host)) return false;
     return true;
   } catch {
     return false;

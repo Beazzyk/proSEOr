@@ -10,7 +10,7 @@ export const maxDuration = 60;
 const BLOCKED_HOSTNAMES = ['localhost', '0.0.0.0'];
 
 const PRIVATE_IP_RE =
-  /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|127\.|::1$|fd[0-9a-f]{2}:|fc)/i;
+  /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|127\.|169\.254\.|::1$|::ffff:10\.|::ffff:192\.168\.|::ffff:127\.|::ffff:169\.254\.|fd[0-9a-f]{2}:|fc)/i;
 
 const RequestSchema = z.object({
   url: z.string().url('Please provide a valid URL.'),
