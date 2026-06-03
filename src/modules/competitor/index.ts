@@ -128,7 +128,7 @@ export function buildSerpQueries(
 // Covers all RFC-1918 private ranges, loopback, link-local (169.254.x.x / AWS metadata),
 // and IPv6-mapped IPv4 equivalents. Aligned with the blocklist in api/analyze/route.ts.
 const PRIVATE_IP_RE =
-  /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|127\.|169\.254\.|::1$|::ffff:)/i;
+  /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|127\.|169\.254\.|::1$|\[::1\]$|::ffff:)/i;
 
 export function isSafeCompetitorUrl(url: string): boolean {
   try {
