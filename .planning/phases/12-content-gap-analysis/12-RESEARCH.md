@@ -477,17 +477,19 @@ export async function callClaudeForGapAnalysis(
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Should `scraped.bodyText` be further truncated at `buildGapPrompt()` time?**
    - What we know: `SanitizedPage.bodyText` is capped at 8,000 chars by the scraper. D-06 says pass `scraped` directly, not a pre-truncated copy.
    - What's unclear: Should `buildGapPrompt()` use `.slice(0, 2000)` on bodyText (consistent with competitor snippet length) or pass the full 8,000 chars?
    - Recommendation: Use `.slice(0, 2000)` for symmetry with competitor snippets and to keep prompt size manageable. Total prompt input: ~8,000 chars (3 competitors × 2,000 + user 2,000). Well within Claude's context window.
+   - **RESOLVED:** Use `.slice(0, 2000)` in `buildGapPrompt()` for symmetry with competitor snippets — implemented in Plan 12-01 Task 1.
 
 2. **Icon choice for ContentGapPanel header**
    - What we know: WhyCompetitorsPanel uses `BarChart2` from lucide-react with violet-500 accent.
    - What's unclear: Best icon for "content gaps" — `BookOpen`, `Target`, `GitCompare`?
    - Recommendation: Claude's discretion per CONTEXT.md. `Target` or `BookOpen` from lucide-react are reasonable choices.
+   - **RESOLVED:** Use `BookOpen` from lucide-react — implemented in Plan 12-02 Task 1.
 
 ---
 
